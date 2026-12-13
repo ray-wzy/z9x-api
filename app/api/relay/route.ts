@@ -54,9 +54,19 @@ export async function POST(request: Request) {
 
   const method = (input.method ?? "GET").toUpperCase();
   const forwardHeaders = new Headers(input.headers ?? {});
+
+  // 清理不应透传的逐跳头，防止 z9x-api 自身的 Key 或内部头泄漏给上游。
   forwardHeaders.delete("host");
   forwardHeaders.delete("authorization");
   forwardHeaders.delete("content-length");
+  forwardHeaders.delete("x-upstream-authorization");
+
+  // 用户自带的上游凭证：从专用头读取，原样透传给上游，服务端不存储、不缓存。
+  // BYOK 治理层模式：避免转售他人 API，也不承担凭证保管责任。
+  const upstreamAuth = request.headers.get("x-upstream-authorization");
+  if (upstreamAuth) {
+    forwardHeaders.set("authorization", upstreamAuth);
+  }
 
   const hasBody = !["GET", "HEAD"].includes(method) && input.body !== undefined;
   const body = hasBody
