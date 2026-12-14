@@ -1,299 +1,113 @@
-"use client";
+import Link from "next/link";
+import { getActor, hasAtLeast } from "@/lib/permission";
+import { getLinks, getPostsByAuthor, getPostsByStatus, isSupabaseConfigured, listProfiles } from "@/lib/supabase";
 
-import { useEffect, useState } from "react";
-import { signIn, useSession } from "next-auth/react";
-import type { Link, Post } from "@/lib/supabase";
+export const dynamic = "force-dynamic";
 
-type Tab = "links" | "posts";
+export default async function AdminHome() {
+  const actor = await getActor();
+  if (!actor) return null;
 
-export default function Admin() {
-  const { data: session, status } = useSession();
-  const [tab, setTab] = useState<Tab>("links");
-  const [links, setLinks] = useState<Link[]>([]);
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const isReviewer = hasAtLeast(actor.role, "editor");
+  const isAdmin = hasAtLeast(actor.role, "admin");
 
-  async function load() {
-    setError("");
+  let links = 0;
+  let published = 0;
+  let pending = 0;
+  let mine = 0;
+  let users = 0;
+
+  if (isSupabaseConfigured) {
     try {
-      if (tab === "links") {
-        const res = await fetch("/api/admin/links");
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "加载失败");
-        setLinks(data.links ?? []);
-      } else {
-        const res = await fetch("/api/admin/posts");
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error ?? "加载失败");
-        setPosts(data.posts ?? []);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      const [l, p, pg, us, my] = await Promise.all([
+        getLinks(),
+        getPostsByStatus("published"),
+        isReviewer ? getPostsByStatus("pending") : Promise.resolve([]),
+        isAdmin ? listProfiles() : Promise.resolve([]),
+        actor.profileId ? getPostsByAuthor(actor.profileId) : Promise.resolve([]),
+      ]);
+      links = l.length;
+      published = p.length;
+      pending = pg.length;
+      users = us.length;
+      mine = my.length;
+    } catch {
+      /* 数据库异常时展示 0，不阻塞页面 */
     }
   }
 
-  useEffect(() => {
-    if (status === "authenticated") load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [status, tab]);
+  const stats: { label: string; value: number | string; foot: string; warn?: boolean }[] = isReviewer
+    ? [
+        { label: "已发布主题", value: published, foot: "对所有人可见" },
+        { label: "待审稿件", value: pending, foot: pending > 0 ? "需要处理" : "队列已清空", warn: pending > 0 },
+        { label: "导航链接", value: links, foot: "首页展示" },
+        { label: "用户账号", value: users, foot: isAdmin ? "含创作者与审核员" : "—" },
+      ]
+    : [
+        { label: "我的投稿", value: mine, foot: "含草稿与被驳回" },
+        { label: "已发布主题", value: published, foot: "全站可见" },
+        { label: "内容状态", value: pending > 0 ? "审核中" : "正常", foot: "投稿需审核后发布" },
+        { label: "账号角色", value: actor.role === "creator" ? "创作者" : "管理员", foot: "可投稿主题" },
+      ];
 
-  if (status === "loading") {
-    return <main className="wrap"><p className="muted">加载中…</p></main>;
-  }
-
-  if (!session) {
-    return (
-      <main className="wrap">
-        <div className="card empty-state">
-          <h2>需要登录</h2>
-          <p className="muted">后台管理需要 GitHub 登录。</p>
-          <button className="primary" onClick={() => signIn("github")}>使用 GitHub 登录</button>
+  return (
+    <>
+      <div className="adm-top">
+        <div>
+          <h1>概览</h1>
+          <p className="adm-top-sub">
+            {isReviewer ? "站点运行状态与待办事项" : "你的创作进度"}
+          </p>
         </div>
-      </main>
-    );
-  }
-
-  return (
-    <main className="wrap admin">
-      <div className="page-head">
-        <h1>后台管理</h1>
-        <p className="muted">登录用户均可管理导航链接与技术主题。</p>
+        <div className="adm-top-actions">
+          <Link href="/admin/mine" className="adm-btn primary">
+            写新主题
+          </Link>
+        </div>
       </div>
 
-      <div className="admin-tabs">
-        <button className={tab === "links" ? "active" : ""} onClick={() => { setTab("links"); setNotice(""); }}>导航链接</button>
-        <button className={tab === "posts" ? "active" : ""} onClick={() => { setTab("posts"); setNotice(""); }}>技术主题</button>
+      <div className="adm-body">
+        <div className="adm-stats">
+          {stats.map((s) => (
+            <div key={s.label} className={`adm-stat ${s.warn ? "warn" : ""}`}>
+              <div className="adm-stat-label">{s.label}</div>
+              <div className="adm-stat-value">{s.value}</div>
+              <div className="adm-stat-foot">{s.foot}</div>
+            </div>
+          ))}
+        </div>
+
+        {isReviewer && pending > 0 && (
+          <div className="adm-panel">
+            <div className="adm-panel-head">
+              <h2>待办</h2>
+              <Link href="/admin/review" className="adm-btn xs">
+                去审核 →
+              </Link>
+            </div>
+            <div className="adm-panel-body">
+              <p style={{ fontSize: 13.5, margin: 0, color: "var(--adm-dim)" }}>
+                有 <strong style={{ color: "var(--adm-amber)" }}>{pending}</strong> 篇稿件正在等待审核。
+                审核通过后立即对全站可见。
+              </p>
+            </div>
+          </div>
+        )}
+
+        <div className="adm-panel">
+          <div className="adm-panel-head">
+            <h2>快捷入口</h2>
+          </div>
+          <div className="adm-panel-body" style={{ display: "flex", gap: 9, flexWrap: "wrap" }}>
+            <Link href="/admin/mine" className="adm-btn">我的投稿</Link>
+            {isReviewer && <Link href="/admin/review" className="adm-btn">待审队列</Link>}
+            {isReviewer && <Link href="/admin/posts" className="adm-btn">全部主题</Link>}
+            {isAdmin && <Link href="/admin/links" className="adm-btn">导航链接</Link>}
+            {isAdmin && <Link href="/admin/users" className="adm-btn">用户权限</Link>}
+            <Link href="/" className="adm-btn">返回站点</Link>
+          </div>
+        </div>
       </div>
-
-      {notice && <p className="notice">{notice}</p>}
-      {error && <p className="error">{error}</p>}
-
-      {tab === "links" ? (
-        <LinkManager links={links} onReload={load} onNotice={setNotice} onError={setError} />
-      ) : (
-        <PostManager posts={posts} onReload={load} onNotice={setNotice} onError={setError} />
-      )}
-    </main>
-  );
-}
-
-type ManagerProps = {
-  onReload: () => void;
-  onNotice: (msg: string) => void;
-  onError: (msg: string) => void;
-};
-
-type LinkManagerProps = ManagerProps & { links: Link[] };
-type PostManagerProps = ManagerProps & { posts: Post[] };
-
-function LinkManager({ links, onReload, onNotice, onError }: LinkManagerProps) {
-  const [editing, setEditing] = useState<Link | null>(null);
-  const [form, setForm] = useState({ name: "", url: "", description: "", category: "", icon: "", sort_order: "0" });
-  const [busy, setBusy] = useState(false);
-
-  function startEdit(link: Link) {
-    setEditing(link);
-    setForm({
-      name: link.name, url: link.url, description: link.description,
-      category: link.category, icon: link.icon, sort_order: String(link.sort_order),
-    });
-  }
-
-  function resetForm() {
-    setEditing(null);
-    setForm({ name: "", url: "", description: "", category: "", icon: "", sort_order: "0" });
-  }
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    onError("");
-    try {
-      const payload = { ...form, sort_order: Number(form.sort_order) };
-      const res = await fetch("/api/admin/links", {
-        method: editing ? "PATCH" : "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(editing ? { id: editing.id, ...payload } : payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "保存失败");
-      onNotice(editing ? "链接已更新" : "链接已添加");
-      resetForm();
-      onReload();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove(id: string) {
-    if (!confirm("确定删除这个链接？")) return;
-    setBusy(true);
-    onError("");
-    try {
-      const res = await fetch(`/api/admin/links?id=${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "删除失败");
-      onNotice("链接已删除");
-      onReload();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <section className="card">
-        <h2>{editing ? "编辑链接" : "添加链接"}</h2>
-        <form className="form" onSubmit={save}>
-          <div className="form-row">
-            <label>名称<input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required /></label>
-            <label>网址<input value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://…" required /></label>
-          </div>
-          <div className="form-row">
-            <label>分类<input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="开发工具" /></label>
-            <label>图标<input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} placeholder="单个字符，可留空" /></label>
-          </div>
-          <label>描述<input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
-          <label>排序<input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} /></label>
-          <div className="form-actions">
-            <button className="primary" disabled={busy}>{busy ? "处理中…" : editing ? "保存修改" : "添加"}</button>
-            {editing && <button type="button" className="ghost" onClick={resetForm}>取消</button>}
-          </div>
-        </form>
-      </section>
-
-      <section className="card">
-        <h2>现有链接（{links.length}）</h2>
-        {links.length === 0 ? (
-          <p className="muted">暂无链接。</p>
-        ) : (
-          <div className="admin-list">
-            {links.map((l) => (
-              <div className="admin-item" key={l.id}>
-                <div className="admin-item-main">
-                  <strong>{l.name}</strong>
-                  <span className="muted" style={{ margin: 0 }}>{l.category} · {l.url}</span>
-                </div>
-                <div className="admin-item-actions">
-                  <button className="ghost sm" onClick={() => startEdit(l)}>编辑</button>
-                  <button className="ghost sm danger" onClick={() => remove(l.id)} disabled={busy}>删除</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-    </>
-  );
-}
-
-function PostManager({ posts, onReload, onNotice, onError }: PostManagerProps) {
-  const [editing, setEditing] = useState<Post | null>(null);
-  const [form, setForm] = useState({ title: "", slug: "", summary: "", tags: "", content: "", published: true });
-  const [busy, setBusy] = useState(false);
-
-  function startEdit(post: Post) {
-    setEditing(post);
-    setForm({
-      title: post.title, slug: post.slug, summary: post.summary,
-      tags: (post.tags ?? []).join(", "), content: post.content, published: post.published,
-    });
-  }
-
-  function resetForm() {
-    setEditing(null);
-    setForm({ title: "", slug: "", summary: "", tags: "", content: "", published: true });
-  }
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setBusy(true);
-    onError("");
-    try {
-      const payload = {
-        ...form,
-        tags: form.tags.split(/[,，]/).map((t) => t.trim()).filter(Boolean),
-      };
-      const res = await fetch("/api/admin/posts", {
-        method: editing ? "PATCH" : "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(editing ? { id: editing.id, ...payload } : payload),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "保存失败");
-      onNotice(editing ? "主题已更新" : "主题已创建");
-      resetForm();
-      onReload();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function remove(id: string) {
-    if (!confirm("确定删除这篇主题？")) return;
-    setBusy(true);
-    onError("");
-    try {
-      const res = await fetch(`/api/admin/posts?id=${id}`, { method: "DELETE" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "删除失败");
-      onNotice("主题已删除");
-      onReload();
-    } catch (e) {
-      onError(e instanceof Error ? e.message : String(e));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <>
-      <section className="card">
-        <h2>{editing ? "编辑主题" : "写新主题"}</h2>
-        <form className="form" onSubmit={save}>
-          <div className="form-row">
-            <label>标题<input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required /></label>
-            <label>Slug<input value={form.slug} onChange={(e) => setForm({ ...form, slug: e.target.value })} placeholder="my-first-post" required /></label>
-          </div>
-          <label>摘要<input value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
-          <label>标签（逗号分隔）<input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="架构, API" /></label>
-          <label>正文（Markdown）<textarea value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} rows={10} required /></label>
-          <label className="checkbox"><input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} /> 发布</label>
-          <div className="form-actions">
-            <button className="primary" disabled={busy}>{busy ? "处理中…" : editing ? "保存修改" : "创建"}</button>
-            {editing && <button type="button" className="ghost" onClick={resetForm}>取消</button>}
-          </div>
-        </form>
-      </section>
-
-      <section className="card">
-        <h2>现有主题（{posts.length}）</h2>
-        {posts.length === 0 ? (
-          <p className="muted">暂无主题。</p>
-        ) : (
-          <div className="admin-list">
-            {posts.map((p) => (
-              <div className="admin-item" key={p.id}>
-                <div className="admin-item-main">
-                  <strong>{p.title} {!p.published && <span className="tag">草稿</span>}</strong>
-                  <span className="muted" style={{ margin: 0 }}>/{p.slug}</span>
-                </div>
-                <div className="admin-item-actions">
-                  <button className="ghost sm" onClick={() => startEdit(p)}>编辑</button>
-                  <button className="ghost sm danger" onClick={() => remove(p.id)} disabled={busy}>删除</button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
     </>
   );
 }

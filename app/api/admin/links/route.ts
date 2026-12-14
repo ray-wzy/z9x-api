@@ -1,5 +1,3 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
 import {
   createLink,
   deleteLink,
@@ -7,11 +5,7 @@ import {
   isSupabaseConfigured,
   updateLink,
 } from "@/lib/supabase";
-
-async function requireLogin() {
-  const session = await getServerSession(authOptions);
-  return Boolean(session?.user);
-}
+import { getActor, hasAtLeast } from "@/lib/permission";
 
 function notConfigured() {
   return Response.json(
@@ -20,9 +14,16 @@ function notConfigured() {
   );
 }
 
-// GET /api/admin/links — 列出全部链接
+/**
+ * 导航链接属于站点配置，只有 admin 能增删改。
+ * editor 可以读（后台列表要用），但不能写。
+ */
 export async function GET() {
-  if (!(await requireLogin())) return Response.json({ error: "请先登录" }, { status: 401 });
+  const actor = await getActor();
+  if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
+  if (!hasAtLeast(actor.role, "editor")) {
+    return Response.json({ error: "没有查看权限" }, { status: 403 });
+  }
   if (!isSupabaseConfigured) return notConfigured();
   try {
     return Response.json({ links: await getLinks() });
@@ -31,17 +32,28 @@ export async function GET() {
   }
 }
 
-// POST /api/admin/links — 新增
 export async function POST(request: Request) {
-  if (!(await requireLogin())) return Response.json({ error: "请先登录" }, { status: 401 });
+  const actor = await getActor();
+  if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
+  if (!hasAtLeast(actor.role, "admin")) {
+    return Response.json({ error: "只有管理员能添加导航链接" }, { status: 403 });
+  }
   if (!isSupabaseConfigured) return notConfigured();
   try {
     const body = await request.json();
+    const name = String(body.name ?? "").trim();
+    const url = String(body.url ?? "").trim();
+    if (!name || !url) {
+      return Response.json({ error: "名称和网址都不能为空" }, { status: 400 });
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      return Response.json({ error: "网址必须以 http:// 或 https:// 开头" }, { status: 400 });
+    }
     const link = await createLink({
-      name: String(body.name ?? "").trim(),
-      url: String(body.url ?? "").trim(),
+      name,
+      url,
       description: String(body.description ?? "").trim(),
-      category: String(body.category ?? "其他").trim(),
+      category: String(body.category ?? "其他").trim() || "其他",
       icon: String(body.icon ?? "").trim(),
       sort_order: Number(body.sort_order ?? 0),
     });
@@ -51,24 +63,39 @@ export async function POST(request: Request) {
   }
 }
 
-// PATCH /api/admin/links — 更新
 export async function PATCH(request: Request) {
-  if (!(await requireLogin())) return Response.json({ error: "请先登录" }, { status: 401 });
+  const actor = await getActor();
+  if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
+  if (!hasAtLeast(actor.role, "admin")) {
+    return Response.json({ error: "只有管理员能修改导航链接" }, { status: 403 });
+  }
   if (!isSupabaseConfigured) return notConfigured();
   try {
     const body = await request.json();
     if (!body.id) return Response.json({ error: "缺少 id" }, { status: 400 });
     const { id, ...patch } = body;
-    await updateLink(id, patch);
+    // 只允许白名单字段，防止前端塞入任意列
+    const allowed: Record<string, unknown> = {};
+    for (const key of ["name", "url", "description", "category", "icon"] as const) {
+      if (patch[key] !== undefined) allowed[key] = String(patch[key]);
+    }
+    if (patch.sort_order !== undefined) allowed.sort_order = Number(patch.sort_order);
+    if (Object.keys(allowed).length === 0) {
+      return Response.json({ error: "没有可更新的字段" }, { status: 400 });
+    }
+    await updateLink(id, allowed);
     return Response.json({ ok: true });
   } catch (e) {
     return Response.json({ error: String(e) }, { status: 500 });
   }
 }
 
-// DELETE /api/admin/links?id=xxx — 删除
 export async function DELETE(request: Request) {
-  if (!(await requireLogin())) return Response.json({ error: "请先登录" }, { status: 401 });
+  const actor = await getActor();
+  if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
+  if (!hasAtLeast(actor.role, "admin")) {
+    return Response.json({ error: "只有管理员能删除导航链接" }, { status: 403 });
+  }
   if (!isSupabaseConfigured) return notConfigured();
   try {
     const id = new URL(request.url).searchParams.get("id");
