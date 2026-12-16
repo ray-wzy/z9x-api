@@ -2,7 +2,6 @@ import Link from "next/link";
 import { getLinks, getPosts, isSupabaseConfigured, type Link as NavLink, type Post } from "@/lib/supabase";
 import { demoLinks, demoPosts } from "@/lib/demo-data";
 import { CategoryBrowse } from "@/components/CategoryBrowse";
-import { CATEGORY2_ORDER } from "@/lib/categories";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +28,7 @@ export default async function Home() {
         <h1>
           要用的入口，<span className="accent">一页找齐</span>
         </h1>
-        <p>技术工具为主，生活服务与考编资讯为辅，三级分类，直达常用站点。</p>
+        <p>技术工具为主，生活服务与考编资讯为辅，按类直达常用站点。</p>
       </section>
 
       {!isSupabaseConfigured && (
@@ -38,8 +37,8 @@ export default async function Home() {
         </div>
       )}
 
-      {/* 三级分类浏览（核心） */}
-      <CategoryBrowse links={links} order2={CATEGORY2_ORDER} />
+      {/* 一级分类浏览（核心） */}
+      <CategoryBrowse links={links} />
 
       {/* 文章为辅 */}
       {latestPosts.length > 0 && (
