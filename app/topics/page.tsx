@@ -51,8 +51,8 @@ export default async function Topics({
   return (
     <main>
       <div className="page-head">
-        <h1>技术主题</h1>
-        <p className="muted">记录踩坑与思考，用 Markdown 写作，按标签归类。</p>
+        <h1>生活百科</h1>
+        <p className="muted">记录生活经验与实用技巧，用 Markdown 写作，按标签归类。</p>
       </div>
 
       {!isSupabaseConfigured && (
@@ -86,7 +86,7 @@ export default async function Topics({
 
       {filtered.length === 0 ? (
         <div className="card empty-state">
-          <h2>{q.trim() || tag ? "没有匹配的主题" : "还没有主题"}</h2>
+          <h2>{q.trim() || tag ? "没有匹配的文章" : "还没有文章"}</h2>
           <p className="muted">
             {q.trim() || tag
               ? "换个关键词或标签试试。"

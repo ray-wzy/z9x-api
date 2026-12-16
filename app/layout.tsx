@@ -5,8 +5,8 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "Rack · 资源导航 · 技术主题 · API 网关",
-  description: "资源导航、技术主题与带鉴权限流的 API 网关。把常用工具放进同一个工具架。",
+  title: "Rack · 全行业导航 · 生活工具 · API 网关",
+  description: "覆盖吃喝玩乐、衣食住行与现实所需的行业网址导航，既有生活温度，也有职业纵深。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

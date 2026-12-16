@@ -19,7 +19,7 @@ const GROUPS: NavGroup[] = [
     title: "发现",
     items: [
       { href: "/", label: "导航首页", ico: "⌂" },
-      { href: "/topics", label: "技术主题", ico: "▤" },
+      { href: "/topics", label: "生活百科", ico: "▤" },
     ],
   },
   {
@@ -115,7 +115,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
         <div className="c-side-foot">
           <p className="c-side-tip">
-            发现好工具，读技术主题，用同一个 Key 转发任意 API。
+            全行业资源导航，贴近日常的衣食住行。
             <br />
             <Link href="/console">生成你的 API Key →</Link>
           </p>
@@ -139,8 +139,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="搜索技术主题…"
-              aria-label="搜索技术主题"
+              placeholder="搜索行业、工具或生活服务…"
+              aria-label="搜索行业、工具或生活服务"
             />
           </form>
 

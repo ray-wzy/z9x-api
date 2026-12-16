@@ -3,6 +3,13 @@ import { getLinks, getPosts, isSupabaseConfigured, type Link as NavLink, type Po
 import { demoLinks, demoPosts } from "@/lib/demo-data";
 import { LinkGrid } from "@/components/LinkGrid";
 
+// 分类在首页的展示顺序（与 supabase/seed.mts 的 CATEGORIES 保持一致）
+const CATS = [
+  "常用工具", "购物电商", "美食菜谱", "出行旅游", "医疗健康", "学习教育",
+  "政务民生", "影音娱乐", "生活服务", "理财金融", "设计创意", "编程开发",
+  "AI 人工智能", "效率办公", "求职招聘", "阅读资讯", "素材资源", "站长运营",
+];
+
 export const dynamic = "force-dynamic";
 
 export default async function Home({
@@ -35,15 +42,19 @@ export default async function Home({
 
   const latestPosts = posts.slice(0, 3);
 
+  // 分类按 CATEGORIES 预定义顺序排，未知分类排在最后
+  const order = new Map(CATS.map((c, i) => [c, i]));
+  cats.sort((a, b) => (order.get(a.name) ?? 999) - (order.get(b.name) ?? 999));
+
   return (
     <main>
       {/* Hero */}
       <section className="c-hero">
-        <div className="c-hero-badge">资源导航 · 技术主题 · API 网关</div>
+        <div className="c-hero-badge">全行业导航 · 贴近日常的工具与资源</div>
         <h1>
-          把工具摆上架，<span className="accent">一站直达</span>
+          生活里要用的，<span className="accent">一站找到</span>
         </h1>
-        <p>精选开发工具、技术主题、API 网关，收进同一个工具架。找东西不再东翻西找。</p>
+        <p>从买菜做饭到看病挂号，从求职找工作到学习充电——把日常会用到的网站和服务，收进同一个工具架。</p>
       </section>
 
       {!isSupabaseConfigured && (
@@ -64,7 +75,7 @@ export default async function Home({
         </div>
         <div className="c-stat">
           <div className="c-stat-n">{posts.length}</div>
-          <div className="c-stat-l">技术主题</div>
+          <div className="c-stat-l">生活文章</div>
         </div>
         <div className="c-stat">
           <div className="c-stat-n">1</div>
@@ -76,8 +87,8 @@ export default async function Home({
       {cats.length > 0 && (
         <section>
           <div className="c-section-head">
-            <h2>资源分类</h2>
-            <span className="c-section-sub">点击筛选下方链接</span>
+            <h2>生活分类</h2>
+            <span className="c-section-sub">点击筛选下方入口</span>
           </div>
           <div className="c-cats">
             {cats.map((c) => (
@@ -95,10 +106,10 @@ export default async function Home({
 
       {/* 工具导航 */}
       <section style={{ marginBottom: 34 }}>
-        <div className="c-section-head">
-          <h2>工具导航</h2>
-          <span className="c-section-sub">共 {links.length} 个入口</span>
-        </div>
+          <div className="c-section-head">
+            <h2>生活导航</h2>
+            <span className="c-section-sub">共 {links.length} 个入口</span>
+          </div>
         <LinkGrid links={links} initialCategory={cat} />
       </section>
 
@@ -106,7 +117,7 @@ export default async function Home({
       {latestPosts.length > 0 && (
         <section style={{ marginBottom: 34 }}>
           <div className="c-section-head">
-            <h2>最新主题</h2>
+            <h2>最新文章</h2>
             <Link href="/topics" className="c-section-sub" style={{ color: "var(--c-accent)" }}>
               查看全部 →
             </Link>
@@ -141,8 +152,8 @@ export default async function Home({
         <div className="promo-row">
           <Link href="/topics" className="promo-card">
             <div className="feature-icon">▤</div>
-            <h3>技术主题</h3>
-            <p>记录踩坑与思考，Markdown 写作，标签归类。</p>
+            <h3>生活百科</h3>
+            <p>记录生活经验与实用技巧，Markdown 写作，标签归类。</p>
             <span className="promo-link">去阅读 →</span>
           </Link>
           <Link href="/console" className="promo-card">
