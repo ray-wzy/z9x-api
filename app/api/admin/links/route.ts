@@ -58,8 +58,7 @@ export async function POST(request: Request) {
       name,
       url,
       description: String(body.description ?? "").trim(),
-      category: String(body.category ?? body.category1 ?? "其他").trim() || "其他",
-      category1: String(body.category1 ?? "").trim(),
+      category: String(body.category ?? "其他").trim() || "其他",
       icon: String(body.icon ?? "").trim(),
       sort_order: Number(body.sort_order ?? 0),
     });
@@ -91,7 +90,6 @@ export async function PATCH(request: Request) {
       "url",
       "description",
       "category",
-      "category1",
       "icon",
     ] as const) {
       if (patch[key] !== undefined) allowed[key] = String(patch[key]);

@@ -8,7 +8,7 @@ export default function AdminLinks() {
   const [editing, setEditing] = useState<NavLink | null>(null);
   const [form, setForm] = useState({
     name: "", url: "", description: "",
-    category1: "",
+    category: "",
     icon: "", sort_order: "0",
   });
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export default function AdminLinks() {
     setEditing(null);
     setForm({
       name: "", url: "", description: "",
-      category1: "",
+      category: "",
       icon: "", sort_order: "0",
     });
   }
@@ -42,7 +42,7 @@ export default function AdminLinks() {
     setEditing(l);
     setForm({
       name: l.name, url: l.url, description: l.description,
-      category1: l.category1 ?? "",
+      category: l.category ?? "",
       icon: l.icon, sort_order: String(l.sort_order),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -53,11 +53,7 @@ export default function AdminLinks() {
     setBusy(true);
     setMsg(null);
     try {
-      const payload = {
-        ...form,
-        category: form.category1 || "其他",
-        sort_order: Number(form.sort_order),
-      };
+      const payload = { ...form, category: form.category || "其他", sort_order: Number(form.sort_order) };
       const res = await fetch("/api/admin/links", {
         method: editing ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
@@ -128,7 +124,7 @@ export default function AdminLinks() {
               <div className="adm-form-row">
                 <label className="adm-field">
                   <span>分类 <em>技术 / 生活 / 考编</em></span>
-                  <input value={form.category1} onChange={(e) => setForm({ ...form, category1: e.target.value })} placeholder="技术" />
+                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="技术" />
                 </label>
                 <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>
@@ -181,7 +177,7 @@ export default function AdminLinks() {
                         {l.description && <div className="adm-cell-sub">{l.description}</div>}
                       </td>
                       <td>
-                        <div className="adm-cell-title">{l.category1 || l.category || "其他"}</div>
+                        <div className="adm-cell-title">{l.category || "其他"}</div>
                       </td>
                       <td className="adm-mono">{l.url}</td>
                       <td className="adm-cell-actions">

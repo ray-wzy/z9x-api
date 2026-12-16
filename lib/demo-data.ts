@@ -4,14 +4,14 @@ import type { Link, Post } from "./supabase";
 // 配置环境变量后自动切换到真实数据。
 
 export const demoLinks: Link[] = [
-  { id: "1", name: "GitHub", url: "https://github.com", description: "代码托管与协作", category: "技术", category1: "技术", icon: "⌘", sort_order: 1, created_at: "" },
-  { id: "2", name: "Vercel", url: "https://vercel.com", description: "前端部署平台", category: "技术", category1: "技术", icon: "▲", sort_order: 2, created_at: "" },
-  { id: "3", name: "Supabase", url: "https://supabase.com", description: "开源后端即服务", category: "技术", category1: "技术", icon: "◈", sort_order: 3, created_at: "" },
-  { id: "4", name: "MDN Web Docs", url: "https://developer.mozilla.org", description: "Web 技术文档", category: "技术", category1: "技术", icon: "▤", sort_order: 4, created_at: "" },
-  { id: "5", name: "React", url: "https://react.dev", description: "前端框架官方文档", category: "技术", category1: "技术", icon: "⚛", sort_order: 5, created_at: "" },
-  { id: "6", name: "Next.js", url: "https://nextjs.org", description: "React 全栈框架", category: "技术", category1: "技术", icon: "N", sort_order: 6, created_at: "" },
-  { id: "7", name: "httpbin", url: "https://httpbin.org", description: "HTTP 请求测试服务", category: "技术", category1: "技术", icon: "◉", sort_order: 7, created_at: "" },
-  { id: "8", name: "Excalidraw", url: "https://excalidraw.com", description: "手绘风格白板", category: "技术", category1: "技术", icon: "✎", sort_order: 8, created_at: "" },
+  { id: "1", name: "GitHub", url: "https://github.com", description: "代码托管与协作", category: "技术", icon: "⌘", sort_order: 1, created_at: "" },
+  { id: "2", name: "Vercel", url: "https://vercel.com", description: "前端部署平台", category: "技术", icon: "▲", sort_order: 2, created_at: "" },
+  { id: "3", name: "Supabase", url: "https://supabase.com", description: "开源后端即服务", category: "技术", icon: "◈", sort_order: 3, created_at: "" },
+  { id: "4", name: "MDN Web Docs", url: "https://developer.mozilla.org", description: "Web 技术文档", category: "技术", icon: "▤", sort_order: 4, created_at: "" },
+  { id: "5", name: "React", url: "https://react.dev", description: "前端框架官方文档", category: "技术", icon: "⚛", sort_order: 5, created_at: "" },
+  { id: "6", name: "Next.js", url: "https://nextjs.org", description: "React 全栈框架", category: "技术", icon: "N", sort_order: 6, created_at: "" },
+  { id: "7", name: "httpbin", url: "https://httpbin.org", description: "HTTP 请求测试服务", category: "技术", icon: "◉", sort_order: 7, created_at: "" },
+  { id: "8", name: "Excalidraw", url: "https://excalidraw.com", description: "手绘风格白板", category: "技术", icon: "✎", sort_order: 8, created_at: "" },
 ];
 
 export const demoPosts: Post[] = [

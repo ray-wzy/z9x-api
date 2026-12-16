@@ -6,8 +6,7 @@ import type { Link } from "@/lib/supabase";
 const CAT1_ORDER = ["技术", "生活", "考编"];
 
 /**
- * 首页导航：只按一级分类（技术 / 生活 / 考编）分组展示。
- * 二三级分类保留在数据中供后台管理，不在首页展示。
+ * 首页导航：按分类（技术 / 生活 / 考编）分组展示。
  */
 export function CategoryBrowse({ links }: { links: Link[] }) {
   const [q, setQ] = useState("");
@@ -22,7 +21,7 @@ export function CategoryBrowse({ links }: { links: Link[] }) {
   const groups = useMemo(() => {
     const m = new Map<string, Link[]>();
     for (const l of links) {
-      const c1 = l.category1 || "其他";
+      const c1 = l.category || "其他";
       if (!m.has(c1)) m.set(c1, []);
       m.get(c1)!.push(l);
     }
