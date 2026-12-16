@@ -3,10 +3,23 @@
 import { useMemo, useState } from "react";
 import type { Link } from "@/lib/supabase";
 
-const CAT1_ORDER = ["技术", "生活", "考编"];
+const CAT1_ORDER = [
+  "前端开发",
+  "后端与AI",
+  "云与部署",
+  "设计素材",
+  "技术学习",
+  "购物电商",
+  "外卖美食",
+  "出行旅游",
+  "医疗健康",
+  "影音娱乐",
+  "生活服务",
+  "考编考试",
+];
 
 /**
- * 首页导航：按分类（技术 / 生活 / 考编）分组展示。
+ * 首页导航：按 12 个用途分类平铺展示。
  */
 export function CategoryBrowse({ links }: { links: Link[] }) {
   const [q, setQ] = useState("");

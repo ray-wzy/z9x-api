@@ -123,8 +123,8 @@ export default function AdminLinks() {
               </div>
               <div className="adm-form-row">
                 <label className="adm-field">
-                  <span>分类 <em>技术 / 生活 / 考编</em></span>
-                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="技术" />
+                  <span>分类 <em>前端开发 / 后端与AI / 云与部署 …</em></span>
+                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="前端开发" />
                 </label>
                 <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>

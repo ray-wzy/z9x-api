@@ -24,11 +24,11 @@ export default async function Home() {
     <main className="c-home">
       {/* 简短英雄区：导航为主 */}
       <section className="c-hero c-hero-compact">
-        <div className="c-hero-badge">技术 · 生活 · 考编</div>
+        <div className="c-hero-badge">12 类常用入口</div>
         <h1>
           要用的入口，<span className="accent">一页找齐</span>
         </h1>
-        <p>技术工具为主，生活服务与考编资讯为辅，按类直达常用站点。</p>
+        <p>从写代码到点外卖，按用途分好类的常用站点，直达不绕路。</p>
       </section>
 
       {!isSupabaseConfigured && (
