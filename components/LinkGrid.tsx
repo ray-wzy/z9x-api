@@ -1,16 +1,36 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Link } from "@/lib/supabase";
 
-export function LinkGrid({ links }: { links: Link[] }) {
+export function LinkGrid({
+  links,
+  initialCategory,
+}: {
+  links: Link[];
+  initialCategory?: string;
+}) {
   const [query, setQuery] = useState("");
-  const [active, setActive] = useState("全部");
 
   const categories = useMemo(
     () => ["全部", ...Array.from(new Set(links.map((l) => l.category)))],
     [links],
   );
+
+  const [active, setActive] = useState(() =>
+    initialCategory && links.some((l) => l.category === initialCategory)
+      ? initialCategory
+      : "全部",
+  );
+
+  // 从首页分类卡片跳转过来时同步当前分类
+  useEffect(() => {
+    if (initialCategory && links.some((l) => l.category === initialCategory)) {
+      setActive(initialCategory);
+    } else {
+      setActive("全部");
+    }
+  }, [initialCategory, links]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
