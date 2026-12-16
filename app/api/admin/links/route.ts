@@ -59,6 +59,9 @@ export async function POST(request: Request) {
       url,
       description: String(body.description ?? "").trim(),
       category: String(body.category ?? "其他").trim() || "其他",
+      category1: String(body.category1 ?? "").trim(),
+      category2: String(body.category2 ?? "").trim(),
+      category3: String(body.category3 ?? "").trim(),
       icon: String(body.icon ?? "").trim(),
       sort_order: Number(body.sort_order ?? 0),
     });
@@ -85,7 +88,16 @@ export async function PATCH(request: Request) {
     const { id, ...patch } = body;
     // 只允许白名单字段，防止前端塞入任意列
     const allowed: Record<string, unknown> = {};
-    for (const key of ["name", "url", "description", "category", "icon"] as const) {
+    for (const key of [
+      "name",
+      "url",
+      "description",
+      "category",
+      "category1",
+      "category2",
+      "category3",
+      "icon",
+    ] as const) {
       if (patch[key] !== undefined) allowed[key] = String(patch[key]);
     }
     if (patch.sort_order !== undefined) allowed.sort_order = Number(patch.sort_order);

@@ -6,7 +6,11 @@ import type { Link as NavLink } from "@/lib/supabase";
 export default function AdminLinks() {
   const [links, setLinks] = useState<NavLink[]>([]);
   const [editing, setEditing] = useState<NavLink | null>(null);
-  const [form, setForm] = useState({ name: "", url: "", description: "", category: "", icon: "", sort_order: "0" });
+  const [form, setForm] = useState({
+    name: "", url: "", description: "",
+    category1: "", category2: "", category3: "",
+    icon: "", sort_order: "0",
+  });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
@@ -27,14 +31,19 @@ export default function AdminLinks() {
 
   function reset() {
     setEditing(null);
-    setForm({ name: "", url: "", description: "", category: "", icon: "", sort_order: "0" });
+    setForm({
+      name: "", url: "", description: "",
+      category1: "", category2: "", category3: "",
+      icon: "", sort_order: "0",
+    });
   }
 
   function startEdit(l: NavLink) {
     setEditing(l);
     setForm({
       name: l.name, url: l.url, description: l.description,
-      category: l.category, icon: l.icon, sort_order: String(l.sort_order),
+      category1: l.category1 ?? "", category2: l.category2 ?? "", category3: l.category3 ?? "",
+      icon: l.icon, sort_order: String(l.sort_order),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -44,7 +53,11 @@ export default function AdminLinks() {
     setBusy(true);
     setMsg(null);
     try {
-      const payload = { ...form, sort_order: Number(form.sort_order) };
+      const payload = {
+        ...form,
+        category: form.category3 || form.category2 || form.category1 || "其他",
+        sort_order: Number(form.sort_order),
+      };
       const res = await fetch("/api/admin/links", {
         method: editing ? "PATCH" : "POST",
         headers: { "content-type": "application/json" },
@@ -114,8 +127,18 @@ export default function AdminLinks() {
               </div>
               <div className="adm-form-row">
                 <label className="adm-field">
-                  <span>分类</span>
-                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="美食外卖 / 医疗健康 / 学习教育…" />
+                  <span>一级分类 <em>技术 / 生活 / 考编</em></span>
+                  <input value={form.category1} onChange={(e) => setForm({ ...form, category1: e.target.value })} placeholder="技术" />
+                </label>
+                <label className="adm-field">
+                  <span>二级分类</span>
+                  <input value={form.category2} onChange={(e) => setForm({ ...form, category2: e.target.value })} placeholder="前端开发" />
+                </label>
+              </div>
+              <div className="adm-form-row">
+                <label className="adm-field">
+                  <span>三级分类</span>
+                  <input value={form.category3} onChange={(e) => setForm({ ...form, category3: e.target.value })} placeholder="框架" />
                 </label>
                 <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>
@@ -167,7 +190,14 @@ export default function AdminLinks() {
                         <div className="adm-cell-title">{l.icon ? `${l.icon} ` : ""}{l.name}</div>
                         {l.description && <div className="adm-cell-sub">{l.description}</div>}
                       </td>
-                      <td>{l.category}</td>
+                      <td>
+                        <div className="adm-cell-title">
+                          {[l.category1, l.category2, l.category3].filter(Boolean).join(" / ") || l.category}
+                        </div>
+                        {l.category1 && (
+                          <div className="adm-cell-sub">{l.category1}</div>
+                        )}
+                      </td>
                       <td className="adm-mono">{l.url}</td>
                       <td className="adm-cell-actions">
                         <button className="adm-btn xs" onClick={() => startEdit(l)}>编辑</button>{" "}

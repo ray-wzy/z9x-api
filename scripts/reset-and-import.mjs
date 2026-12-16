@@ -1,4 +1,4 @@
-// 清空 links 后重新导入 v2 种子数据（分类调整时用）。
+// 清空 links 后重新导入 v3 种子数据（三级分类：技术 / 生活 / 考编）。
 // 运行：node scripts/reset-and-import.mjs
 // ⚠️ 会删除 links 表全部记录。
 import { readFileSync } from "node:fs";
@@ -27,18 +27,30 @@ const del = await fetch(`${url}/rest/v1/links?id=not.is.null`, {
 });
 console.log("清空 links:", del.status);
 
-// 2) 导入
+// 2) 导入：category 兼容字段取最细的一级
 const { seedLinks } = await import("../supabase/seed.mts");
+const rows = seedLinks.map((l) => ({
+  name: l.name,
+  url: l.url,
+  description: l.description,
+  category: l.category3 || l.category2 || l.category1,
+  category1: l.category1,
+  category2: l.category2,
+  category3: l.category3,
+  icon: l.icon,
+  sort_order: l.sort_order,
+}));
+
 const CHUNK = 50;
-for (let i = 0; i < seedLinks.length; i += CHUNK) {
-  const chunk = seedLinks.slice(i, i + CHUNK);
+for (let i = 0; i < rows.length; i += CHUNK) {
+  const chunk = rows.slice(i, i + CHUNK);
   const res = await fetch(`${url}/rest/v1/links`, {
     method: "POST",
     headers: { ...headers, Prefer: "return=minimal" },
     body: JSON.stringify(chunk),
   });
   if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
-  console.log(`已写入 ${Math.min(i + CHUNK, seedLinks.length)}/${seedLinks.length}`);
+  console.log(`已写入 ${Math.min(i + CHUNK, rows.length)}/${rows.length}`);
 }
 
 const count = await (await fetch(`${url}/rest/v1/links?select=id`, { headers })).json();

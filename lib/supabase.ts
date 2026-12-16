@@ -19,7 +19,14 @@ export type Link = {
   name: string;
   url: string;
   description: string;
+  /** 兼容字段：展示分类，取 category3 ?? category2 ?? category1 */
   category: string;
+  /** 一级大类：技术 / 生活 / 考编 */
+  category1: string;
+  /** 二级分类 */
+  category2: string;
+  /** 三级分类（最细） */
+  category3: string;
   icon: string;
   sort_order: number;
   created_at: string;
