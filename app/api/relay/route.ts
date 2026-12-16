@@ -55,7 +55,7 @@ export async function POST(request: Request) {
   const method = (input.method ?? "GET").toUpperCase();
   const forwardHeaders = new Headers(input.headers ?? {});
 
-  // 清理不应透传的逐跳头，防止 z9x-api 自身的 Key 或内部头泄漏给上游。
+  // 清理不应透传的逐跳头，防止 Rack 自身的 Key 或内部头泄漏给上游。
   forwardHeaders.delete("host");
   forwardHeaders.delete("authorization");
   forwardHeaders.delete("content-length");

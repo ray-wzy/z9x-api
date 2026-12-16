@@ -5,8 +5,8 @@ import "./globals.css";
 import "./site.css";
 
 export const metadata: Metadata = {
-  title: "z9x-api · 导航 · 主题 · API 网关",
-  description: "网址导航、技术主题与带鉴权限流的 API 网关，一站聚合。",
+  title: "Rack · 资源导航 · 技术主题 · API 网关",
+  description: "资源导航、技术主题与带鉴权限流的 API 网关。把常用工具放进同一个工具架。",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

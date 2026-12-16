@@ -8,7 +8,7 @@ import "./admin.css";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "管理后台 · z9x-api",
+  title: "管理后台 · Rack",
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

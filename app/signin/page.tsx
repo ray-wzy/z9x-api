@@ -15,7 +15,7 @@ export default function SignIn() {
   return (
     <main className="c-center">
       <div className="card empty-state" style={{ maxWidth: 400 }}>
-        <h2>登录 z9x-api</h2>
+        <h2>登录 Rack</h2>
         <p className="muted">管理后台需要 GitHub 账号登录。未开通投稿权限的账号登录后仅可浏览站点。</p>
         <button className="primary" onClick={() => signIn("github", { callbackUrl: "/admin" })}>
           使用 GitHub 登录

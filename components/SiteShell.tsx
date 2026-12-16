@@ -88,10 +88,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       {/* 左侧导航 */}
       <aside className="c-side">
         <Link href="/" className="c-brand">
-          <span className="c-brand-mark">Z9</span>
+          <span className="c-brand-mark">R</span>
           <span>
-            z9x-api
-            <span className="c-brand-sub"> · 聚合站</span>
+            Rack
+            <span className="c-brand-sub"> · 资源导航</span>
           </span>
         </Link>
 

@@ -18,11 +18,11 @@ export default async function Home() {
   return (
     <main>
       <section className="nav-hero" style={{ padding: "20px 0 28px", textAlign: "left" }}>
-        <div className="badge">开发者导航 · 技术主题 · API 网关</div>
+        <div className="badge">资源导航 · 技术主题 · API 网关</div>
         <h1 style={{ fontSize: "clamp(28px, 4vw, 38px)" }}>
-          你的全网入口，<span className="accent">一站直达</span>
+          把工具摆上架，<span className="accent">一站直达</span>
         </h1>
-        <p>常用工具、技术主题、API 网关，聚合在同一个地方。</p>
+        <p>精选开发工具、技术主题、API 网关，收进同一个工具架。</p>
       </section>
 
       {!isSupabaseConfigured && (

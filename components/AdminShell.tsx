@@ -62,9 +62,9 @@ export function AdminShell({
     <div className="adm-shell">
       <aside className="adm-side">
         <Link href="/" className="adm-brand">
-          <span className="adm-brand-mark">Z9</span>
+          <span className="adm-brand-mark">R</span>
           <span>
-            z9x-api
+            Rack
             <span className="adm-brand-sub"> · 管理后台</span>
           </span>
         </Link>

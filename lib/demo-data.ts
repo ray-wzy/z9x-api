@@ -17,10 +17,10 @@ export const demoLinks: Link[] = [
 export const demoPosts: Post[] = [
   {
     id: "1",
-    slug: "welcome-to-z9x",
-    title: "欢迎来到 z9x-api",
+    slug: "welcome-to-rack",
+    title: "欢迎来到 Rack",
     summary: "一个把网址导航、技术主题和 API 网关聚合在一起的应用，为什么要做它。",
-    content: `# 欢迎来到 z9x-api
+    content: `# 欢迎来到 Rack
 
 这是一个把 **网址导航**、**技术主题** 和 **API 网关** 聚合在一起的应用。
 
