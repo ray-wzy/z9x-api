@@ -13,7 +13,7 @@ export default function SignIn() {
   }, [status, router]);
 
   return (
-    <main className="wrap center" style={{ minHeight: "70vh" }}>
+    <main className="c-center">
       <div className="card empty-state" style={{ maxWidth: 400 }}>
         <h2>登录 z9x-api</h2>
         <p className="muted">管理后台需要 GitHub 账号登录。未开通投稿权限的账号登录后仅可浏览站点。</p>

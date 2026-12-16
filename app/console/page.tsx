@@ -61,12 +61,12 @@ export default function Console() {
   }
 
   if (status === "loading") {
-    return <main className="wrap"><p className="muted">加载中…</p></main>;
+    return <main><p className="muted">加载中…</p></main>;
   }
 
   if (!session) {
     return (
-      <main className="wrap">
+      <main>
         <div className="card empty-state">
           <h2>需要登录</h2>
           <p className="muted">使用 GitHub 登录后才能生成 API Key 和调用网关。</p>
@@ -77,7 +77,7 @@ export default function Console() {
   }
 
   return (
-    <main className="wrap">
+    <main>
       <div className="page-head">
         <h1>API 网关</h1>
         <p className="muted">一个 Key 转发任意上游，鉴权、限流、凭证透传全帮你做好。</p>

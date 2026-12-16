@@ -23,7 +23,7 @@ export default async function TopicDetail({ params }: { params: Promise<{ slug: 
   if (!post) notFound();
 
   return (
-    <main className="wrap article">
+    <main className="article">
       <Link href="/topics" className="back-link">← 返回主题列表</Link>
       <article>
         <div className="article-meta">

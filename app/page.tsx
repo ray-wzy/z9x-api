@@ -16,25 +16,33 @@ export default async function Home() {
   }
 
   return (
-    <main className="site">
-      <section className="nav-hero">
+    <main>
+      <section className="nav-hero" style={{ padding: "20px 0 28px", textAlign: "left" }}>
         <div className="badge">开发者导航 · 技术主题 · API 网关</div>
-        <h1>你的全网入口，<span className="accent">一站直达</span></h1>
+        <h1 style={{ fontSize: "clamp(28px, 4vw, 38px)" }}>
+          你的全网入口，<span className="accent">一站直达</span>
+        </h1>
         <p>常用工具、技术主题、API 网关，聚合在同一个地方。</p>
       </section>
 
       {!isSupabaseConfigured && (
-        <div className="demo-banner">
-          当前展示演示数据。配置 Supabase 环境变量后自动切换为真实数据 ·{" "}
-          <Link href="/admin">去后台管理</Link>
+        <div className="demo-banner" style={{ margin: "0 0 20px", maxWidth: "none" }}>
+          当前展示演示数据。配置 Supabase 环境变量后自动切换为真实数据。
         </div>
       )}
 
-      <section className="section nav-section">
+      <section style={{ marginBottom: 28 }}>
+        <div className="c-section-head">
+          <h2>工具导航</h2>
+          <span className="c-section-sub">共 {links.length} 个入口</span>
+        </div>
         <LinkGrid links={links} />
       </section>
 
-      <div className="section promo-row">
+      <section className="c-section-head">
+        <h2>专题</h2>
+      </section>
+      <div className="promo-row">
         <Link href="/topics" className="promo-card">
           <div className="feature-icon">▤</div>
           <h3>技术主题</h3>
