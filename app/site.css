@@ -78,6 +78,22 @@
 }
 .c-nav-ico { width: 17px; text-align: center; font-size: 14px; opacity: .9; }
 
+/* 侧栏分类列表 */
+.c-nav-cats { display: grid; gap: 1px; }
+.c-nav-cats a {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 7px 10px; border-radius: 8px;
+  font-size: 13px; color: var(--c-dim);
+  transition: background .16s, color .16s;
+}
+.c-nav-cats a:hover { background: #f2f4f8; color: var(--c-text); }
+.c-nav-cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-nav-cat-count {
+  flex: none; font-size: 11px; color: var(--c-dim-2);
+  background: #f2f4f8; border-radius: 6px; padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+}
+
 .c-side-foot {
   margin-top: auto; padding-top: 16px;
   border-top: 1px solid var(--c-border);
@@ -394,7 +410,7 @@
 .c-browse-search::placeholder { color: var(--c-dim-2); }
 .c-browse-total { font-size: 12.5px; color: var(--c-dim-2); white-space: nowrap; }
 
-.c-group { margin-bottom: 30px; }
+.c-group { margin-bottom: 30px; scroll-margin-top: calc(var(--c-top-h) + 16px); }
 .c-group-head {
   display: flex; align-items: baseline; gap: 10px;
   padding-bottom: 10px; margin-bottom: 14px;

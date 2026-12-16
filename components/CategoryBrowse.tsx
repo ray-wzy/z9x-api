@@ -2,37 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Link } from "@/lib/supabase";
-
-const CAT1_ORDER = [
-  "前端开发",
-  "后端与AI",
-  "云与部署",
-  "设计素材",
-  "技术学习",
-  "购物电商",
-  "外卖美食",
-  "出行旅游",
-  "医疗健康",
-  "影音娱乐",
-  "生活服务",
-  "考编考试",
-];
-
-/** 每个一级分类内的二级小节顺序 */
-const SUB_ORDER: Record<string, string[]> = {
-  "前端开发": ["框架", "语言与工具", "文档与查询"],
-  "后端与AI": ["代码与社区", "数据库与后端", "AI 与大模型"],
-  "云与部署": ["云平台", "托管与部署", "运维工具"],
-  "设计素材": ["设计工具", "图标与灵感", "图片素材"],
-  "技术学习": ["课程与刷题", "社区"],
-  "购物电商": ["综合电商", "好物与二手"],
-  "外卖美食": ["外卖团购", "生鲜买菜", "菜谱"],
-  "出行旅游": ["地图与打车", "票务与住宿", "旅游攻略"],
-  "医疗健康": ["问诊与药店", "健康科普", "医保服务"],
-  "影音娱乐": ["视频", "音乐与播客", "影视评分"],
-  "生活服务": ["支付与通讯", "居住", "快递与缴费"],
-  "考编考试": ["公务员", "事业单位", "教师考试", "研究生升学", "职业资格"],
-};
+import { CATEGORY_ORDER as CAT1_ORDER, SUB_ORDER, catAnchor } from "@/lib/nav-categories";
 
 /**
  * 首页导航：一级分类平铺 12 组，组内再按二级分类分小节展示。
@@ -105,7 +75,7 @@ export function CategoryBrowse({ links }: { links: Link[] }) {
         if (subsHit.length === 0) return null;
         const count = subsHit.reduce((n, [, arr]) => n + arr.length, 0);
         return (
-          <section key={c1} className="c-group">
+          <section key={c1} id={catAnchor(c1)} className="c-group">
             <div className="c-group-head">
               <h2>{c1}</h2>
               <span className="c-group-count">{count} 个</span>

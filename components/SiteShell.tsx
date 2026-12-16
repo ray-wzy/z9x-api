@@ -4,9 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
+import { catAnchor } from "@/lib/nav-categories";
 
 type NavItem = { href: string; label: string; ico: string };
 type NavGroup = { title: string; items: NavItem[] };
+
+export type NavCategory = { name: string; count: number };
 
 const ROLE_LABEL: Record<string, string> = {
   admin: "管理员",
@@ -30,7 +33,13 @@ const GROUPS: NavGroup[] = [
   },
 ];
 
-export function SiteShell({ children }: { children: React.ReactNode }) {
+export function SiteShell({
+  children,
+  categories = [],
+}: {
+  children: React.ReactNode;
+  categories?: NavCategory[];
+}) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, status } = useSession();
@@ -111,6 +120,20 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               })}
             </div>
           ))}
+
+          {categories.length > 0 && (
+            <div>
+              <div className="c-nav-group">分类</div>
+              <div className="c-nav-cats">
+                {categories.map((c) => (
+                  <a key={c.name} href={`/#${catAnchor(c.name)}`} title={`${c.name} · ${c.count} 个入口`}>
+                    <span className="c-nav-cat-name">{c.name}</span>
+                    <span className="c-nav-cat-count">{c.count}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </nav>
 
         <div className="c-side-foot">
