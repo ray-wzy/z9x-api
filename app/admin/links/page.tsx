@@ -115,7 +115,7 @@ export default function AdminLinks() {
               <div className="adm-form-row">
                 <label className="adm-field">
                   <span>分类</span>
-                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="美食菜谱 / 医疗健康 / 学习效率…" />
+                  <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="美食外卖 / 医疗健康 / 学习教育…" />
                 </label>
                 <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>
