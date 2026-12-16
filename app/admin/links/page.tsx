@@ -8,7 +8,7 @@ export default function AdminLinks() {
   const [editing, setEditing] = useState<NavLink | null>(null);
   const [form, setForm] = useState({
     name: "", url: "", description: "",
-    category1: "", category2: "", category3: "",
+    category1: "",
     icon: "", sort_order: "0",
   });
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export default function AdminLinks() {
     setEditing(null);
     setForm({
       name: "", url: "", description: "",
-      category1: "", category2: "", category3: "",
+      category1: "",
       icon: "", sort_order: "0",
     });
   }
@@ -42,7 +42,7 @@ export default function AdminLinks() {
     setEditing(l);
     setForm({
       name: l.name, url: l.url, description: l.description,
-      category1: l.category1 ?? "", category2: l.category2 ?? "", category3: l.category3 ?? "",
+      category1: l.category1 ?? "",
       icon: l.icon, sort_order: String(l.sort_order),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -55,7 +55,7 @@ export default function AdminLinks() {
     try {
       const payload = {
         ...form,
-        category: form.category3 || form.category2 || form.category1 || "其他",
+        category: form.category1 || "其他",
         sort_order: Number(form.sort_order),
       };
       const res = await fetch("/api/admin/links", {
@@ -127,18 +127,8 @@ export default function AdminLinks() {
               </div>
               <div className="adm-form-row">
                 <label className="adm-field">
-                  <span>一级分类 <em>技术 / 生活 / 考编</em></span>
+                  <span>分类 <em>技术 / 生活 / 考编</em></span>
                   <input value={form.category1} onChange={(e) => setForm({ ...form, category1: e.target.value })} placeholder="技术" />
-                </label>
-                <label className="adm-field">
-                  <span>二级分类</span>
-                  <input value={form.category2} onChange={(e) => setForm({ ...form, category2: e.target.value })} placeholder="前端开发" />
-                </label>
-              </div>
-              <div className="adm-form-row">
-                <label className="adm-field">
-                  <span>三级分类</span>
-                  <input value={form.category3} onChange={(e) => setForm({ ...form, category3: e.target.value })} placeholder="框架" />
                 </label>
                 <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>
@@ -191,12 +181,7 @@ export default function AdminLinks() {
                         {l.description && <div className="adm-cell-sub">{l.description}</div>}
                       </td>
                       <td>
-                        <div className="adm-cell-title">
-                          {[l.category1, l.category2, l.category3].filter(Boolean).join(" / ") || l.category}
-                        </div>
-                        {l.category1 && (
-                          <div className="adm-cell-sub">{l.category1}</div>
-                        )}
+                        <div className="adm-cell-title">{l.category1 || l.category || "其他"}</div>
                       </td>
                       <td className="adm-mono">{l.url}</td>
                       <td className="adm-cell-actions">
