@@ -6,6 +6,7 @@ import {
   type Role,
 } from "@/lib/supabase";
 import { getActor, hasAtLeast } from "@/lib/permission";
+import { rateLimitActor } from "@/lib/rate-limit-actor";
 
 const ROLES: Role[] = ["admin", "editor", "creator"];
 
@@ -39,6 +40,9 @@ export async function PATCH(request: Request) {
     return Response.json({ error: "只有管理员能管理用户" }, { status: 403 });
   }
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "user:update");
+  if (limited) return limited;
 
   try {
     const body = await request.json();

@@ -277,3 +277,55 @@
   .adm-form-row { grid-template-columns: 1fr; }
   .adm-table th:nth-child(n+3), .adm-table td:nth-child(n+3) { display: none; }
 }
+
+/* ---------- Markdown 预览区 ---------- */
+.adm-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.adm-split-pane { min-width: 0; }
+.adm-split-label {
+  font-size: 11.5px; font-weight: 600; color: var(--adm-dim);
+  text-transform: uppercase; letter-spacing: .05em;
+  margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between;
+}
+.adm-preview {
+  border: 1px solid var(--adm-border); border-radius: 7px;
+  background: #fbfcfd; padding: 16px;
+  min-height: 300px; max-height: 640px; overflow: auto;
+}
+.adm-prose { font-size: 13.5px; line-height: 1.78; color: var(--adm-text); }
+.adm-prose h1, .adm-prose h2, .adm-prose h3 { letter-spacing: -0.3px; margin: 1.4em 0 0.55em; }
+.adm-prose h1:first-child, .adm-prose h2:first-child { margin-top: 0; }
+.adm-prose h1 { font-size: 22px; }
+.adm-prose h2 { font-size: 18px; }
+.adm-prose h3 { font-size: 15px; }
+.adm-prose p { margin: 0 0 0.9em; }
+.adm-prose a { color: var(--adm-accent); text-decoration: underline; }
+.adm-prose ul, .adm-prose ol { padding-left: 1.4em; margin: 0 0 0.9em; }
+.adm-prose li { margin: 0.25em 0; }
+.adm-prose code {
+  background: #eef0f4; border-radius: 4px; padding: 1px 5px; font-size: 12.5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.adm-prose pre {
+  background: #14161c; color: #d7dbe3; border-radius: 7px;
+  padding: 13px 15px; overflow-x: auto; font-size: 12.5px; line-height: 1.65;
+}
+.adm-prose pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+.adm-prose blockquote {
+  border-left: 3px solid var(--adm-accent); padding-left: 13px;
+  color: var(--adm-dim); margin: 0.9em 0;
+}
+.adm-prose table { border-collapse: collapse; width: 100%; margin: 0.9em 0; }
+.adm-prose th, .adm-prose td {
+  border: 1px solid var(--adm-border); padding: 6px 10px; text-align: left; font-size: 12.5px;
+}
+.adm-prose img { max-width: 100%; border-radius: 6px; }
+
+@media (max-width: 900px) {
+  .adm-split { grid-template-columns: 1fr; }
+  .adm-preview { min-height: 160px; max-height: 280px; }
+}

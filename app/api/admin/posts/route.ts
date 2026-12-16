@@ -10,6 +10,7 @@ import {
   type PostStatus,
 } from "@/lib/supabase";
 import { canDeletePost, canEditPost, getActor, hasAtLeast } from "@/lib/permission";
+import { rateLimitActor } from "@/lib/rate-limit-actor";
 
 const VALID_STATUS: PostStatus[] = ["draft", "pending", "published", "rejected"];
 
@@ -59,6 +60,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "你的账号还没有投稿权限，请联系管理员开通。" }, { status: 403 });
   }
 
+  const limited = rateLimitActor(actor, "post:create");
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const slug = String(body.slug ?? "").trim();
@@ -98,6 +102,9 @@ export async function PATCH(request: Request) {
   const actor = await getActor();
   if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "post:update");
+  if (limited) return limited;
 
   try {
     const body = await request.json();
@@ -213,6 +220,9 @@ export async function DELETE(request: Request) {
   const actor = await getActor();
   if (!actor) return Response.json({ error: "请先登录" }, { status: 401 });
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "post:delete");
+  if (limited) return limited;
 
   try {
     const id = new URL(request.url).searchParams.get("id");

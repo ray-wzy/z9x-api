@@ -6,6 +6,7 @@ import {
   updateLink,
 } from "@/lib/supabase";
 import { getActor, hasAtLeast } from "@/lib/permission";
+import { rateLimitActor } from "@/lib/rate-limit-actor";
 
 function notConfigured() {
   return Response.json(
@@ -39,6 +40,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "只有管理员能添加导航链接" }, { status: 403 });
   }
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "link:create");
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     const name = String(body.name ?? "").trim();
@@ -70,6 +75,10 @@ export async function PATCH(request: Request) {
     return Response.json({ error: "只有管理员能修改导航链接" }, { status: 403 });
   }
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "link:update");
+  if (limited) return limited;
+
   try {
     const body = await request.json();
     if (!body.id) return Response.json({ error: "缺少 id" }, { status: 400 });
@@ -97,6 +106,10 @@ export async function DELETE(request: Request) {
     return Response.json({ error: "只有管理员能删除导航链接" }, { status: 403 });
   }
   if (!isSupabaseConfigured) return notConfigured();
+
+  const limited = rateLimitActor(actor, "link:delete");
+  if (limited) return limited;
+
   try {
     const id = new URL(request.url).searchParams.get("id");
     if (!id) return Response.json({ error: "缺少 id" }, { status: 400 });

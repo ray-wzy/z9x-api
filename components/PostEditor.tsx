@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Post, Role } from "@/lib/supabase";
+import { Markdown } from "@/components/Markdown";
 
 export const STATUS_LABEL: Record<string, string> = {
   draft: "草稿",
@@ -169,16 +170,38 @@ export function PostEditor({ post, role, onDone, onCancel }: Props) {
             <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="架构, API" />
           </label>
 
-          <label className="adm-field">
-            <span>正文 <em>支持 Markdown</em></span>
-            <textarea
-              value={form.content}
-              onChange={(e) => setForm({ ...form, content: e.target.value })}
-              rows={16}
-              placeholder={"# 标题\n\n正文内容…"}
-              required
-            />
-          </label>
+          <div className="adm-field">
+            <span>正文 <em>支持 Markdown · 右侧实时预览</em></span>
+            <div className="adm-split">
+              <div className="adm-split-pane">
+                <div className="adm-split-label">
+                  <span>Markdown</span>
+                  <span>{form.content.length} 字</span>
+                </div>
+                <textarea
+                  value={form.content}
+                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  rows={18}
+                  placeholder={"# 标题\n\n正文内容…"}
+                  required
+                />
+              </div>
+              <div className="adm-split-pane">
+                <div className="adm-split-label">
+                  <span>预览</span>
+                </div>
+                <div className="adm-preview">
+                  {form.content.trim() ? (
+                    <Markdown content={form.content} className="adm-prose" />
+                  ) : (
+                    <p style={{ color: "var(--adm-dim)", fontSize: 13, margin: 0 }}>
+                      在左侧输入后，这里会实时渲染
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="adm-form-actions">
             <button className="adm-btn" onClick={() => submit("save")} disabled={busy}>
