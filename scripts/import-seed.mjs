@@ -1,5 +1,5 @@
 // 导入种子链接到 Supabase（按 url 去重；已存在则更新分类与图标，可重复执行）
-// 分类只保留 category（技术 / 生活 / 考编）。
+// 分类：一级 category + 二级 category2。
 // 运行：node scripts/import-seed.mjs
 
 import { readFileSync } from "node:fs";
@@ -39,6 +39,7 @@ const rowsAll = seedLinks.map((l) => ({
   url: l.url,
   description: l.description,
   category: l.category,
+  category2: l.category2,
   icon: l.icon,
   sort_order: l.sort_order,
 }));
@@ -63,6 +64,7 @@ for (const r of rows) {
         name: r.name,
         description: r.description,
         category: r.category,
+        category2: r.category2,
         icon: r.icon,
         sort_order: r.sort_order,
       }),

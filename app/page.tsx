@@ -28,8 +28,7 @@ export default async function Home() {
         <h1>
           要用的入口，<span className="accent">一页找齐</span>
         </h1>
-        <p>从写代码到点外卖，按用途分好类的常用站点，直达不绕路。</p>
-      </section>
+        <p>从写代码到点外卖，按用途分好类的常用站点，直达不绕路。</p>      </section>
 
       {!isSupabaseConfigured && (
         <div className="demo-banner" style={{ margin: "0 0 22px", maxWidth: "none" }}>

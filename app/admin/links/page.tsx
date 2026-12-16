@@ -8,7 +8,7 @@ export default function AdminLinks() {
   const [editing, setEditing] = useState<NavLink | null>(null);
   const [form, setForm] = useState({
     name: "", url: "", description: "",
-    category: "",
+    category: "", category2: "",
     icon: "", sort_order: "0",
   });
   const [busy, setBusy] = useState(false);
@@ -33,7 +33,7 @@ export default function AdminLinks() {
     setEditing(null);
     setForm({
       name: "", url: "", description: "",
-      category: "",
+      category: "", category2: "",
       icon: "", sort_order: "0",
     });
   }
@@ -42,7 +42,7 @@ export default function AdminLinks() {
     setEditing(l);
     setForm({
       name: l.name, url: l.url, description: l.description,
-      category: l.category ?? "",
+      category: l.category ?? "", category2: l.category2 ?? "",
       icon: l.icon, sort_order: String(l.sort_order),
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -123,21 +123,27 @@ export default function AdminLinks() {
               </div>
               <div className="adm-form-row">
                 <label className="adm-field">
-                  <span>分类 <em>前端开发 / 后端与AI / 云与部署 …</em></span>
+                  <span>一级分类 <em>前端开发 / 后端与AI / 云与部署 …</em></span>
                   <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="前端开发" />
                 </label>
                 <label className="adm-field">
+                  <span>二级分类 <em>组内小节，可留空</em></span>
+                  <input value={form.category2} onChange={(e) => setForm({ ...form, category2: e.target.value })} placeholder="框架" />
+                </label>
+              </div>
+              <div className="adm-form-row">
+                <label className="adm-field">
                   <span>图标 <em>单个字符，可留空</em></span>
                   <input value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })} placeholder="⌘" />
+                </label>
+                <label className="adm-field" style={{ maxWidth: 160 }}>
+                  <span>排序 <em>数字小的在前</em></span>
+                  <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
                 </label>
               </div>
               <label className="adm-field">
                 <span>描述</span>
                 <input value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-              </label>
-              <label className="adm-field" style={{ maxWidth: 160 }}>
-                <span>排序 <em>数字小的在前</em></span>
-                <input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: e.target.value })} />
               </label>
               <div className="adm-form-actions">
                 <button className="adm-btn primary" disabled={busy}>
@@ -178,6 +184,7 @@ export default function AdminLinks() {
                       </td>
                       <td>
                         <div className="adm-cell-title">{l.category || "其他"}</div>
+                        {l.category2 && <div className="adm-cell-sub">{l.category2}</div>}
                       </td>
                       <td className="adm-mono">{l.url}</td>
                       <td className="adm-cell-actions">

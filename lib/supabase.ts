@@ -19,8 +19,10 @@ export type Link = {
   name: string;
   url: string;
   description: string;
-  /** 分类：技术 / 生活 / 考编 */
+  /** 一级分类：前端开发 / 后端与AI / 云与部署 … */
   category: string;
+  /** 二级分类：框架 / 语言与工具 / 文档与查询 … */
+  category2: string;
   icon: string;
   sort_order: number;
   created_at: string;
