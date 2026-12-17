@@ -222,7 +222,7 @@
 .c-dropdown .danger { color: var(--c-red); }
 .c-dropdown-divider { height: 1px; background: var(--c-border-2); margin: 4px 0; }
 
-.c-content { padding: 26px 34px 72px; max-width: 1180px; width: 100%; }
+.c-content { padding: 26px 34px 72px; width: 100%; }
 
 .c-menu-btn {
   display: none; font: inherit; font-size: 18px;
