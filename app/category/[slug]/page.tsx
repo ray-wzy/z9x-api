@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CategoryBrowse } from "@/components/CategoryBrowse";
-import { CATEGORY_ORDER, SUB_ORDER } from "@/lib/nav-categories";
+import { CATEGORY_ORDER, SUB_ORDER, catMeta } from "@/lib/nav-categories";
 import { getLinks, isSupabaseConfigured, type Link as NavLink } from "@/lib/supabase";
 import { demoLinks } from "@/lib/demo-data";
 
@@ -45,6 +45,7 @@ export default async function CategoryPage({ params }: Props) {
 
   const inCategory = links.filter((l) => (l.category || "其他") === name);
   const subCount = new Set(inCategory.map((l) => l.category2 || "")).size;
+  const meta = catMeta(name);
 
   return (
     <main className="c-home">
@@ -54,20 +55,30 @@ export default async function CategoryPage({ params }: Props) {
         <span>{name}</span>
       </nav>
 
-      <section className="c-hero c-hero-compact">
-        <div className="c-hero-badge">分类 · {name}</div>
-        <h1>
-          {name}，<span className="accent">一页直达</span>
-        </h1>
-        <p>
-          共 {inCategory.length} 个入口，分布在 {subCount} 个栏目里。点击名称在新标签页打开。
-        </p>
+      <section
+        className="c-hero c-hero-compact c-cat-hero"
+        style={
+          { "--cat-color": meta.color, "--cat-soft": meta.soft } as React.CSSProperties
+        }
+      >
+        <div className="c-cat-hero-top">
+          <span className="c-cat-hero-ico" aria-hidden>{meta.icon}</span>
+          <div>
+            <div className="c-hero-badge"><span className="c-live-dot" /> 分类导航</div>
+            <h1>{name}</h1>
+          </div>
+        </div>
+        <div className="c-hero-stats">
+          <span><b>{inCategory.length}</b> 个入口</span>
+          <span className="c-hero-stats-sep" />
+          <span><b>{subCount}</b> 个栏目</span>
+        </div>
       </section>
 
       <CategoryBrowse links={links} category={name} />
 
       <div className="c-cat-back">
-        <Link href="/">← 返回全部分类</Link>
+        <Link href="/"><span aria-hidden>←</span> 返回全部分类</Link>
       </div>
     </main>
   );

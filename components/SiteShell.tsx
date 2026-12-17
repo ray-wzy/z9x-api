@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
+import { catMeta } from "@/lib/nav-categories";
 
 type NavItem = { href: string; label: string; ico: string };
 type NavGroup = { title: string; items: NavItem[] };
@@ -97,9 +98,9 @@ export function SiteShell({
       <aside className="c-side">
         <Link href="/" className="c-brand">
           <span className="c-brand-mark">R</span>
-          <span>
+          <span className="c-brand-text">
             Rack
-            <span className="c-brand-sub"> · 资源导航</span>
+            <span className="c-brand-sub"> 资源导航</span>
           </span>
         </Link>
 
@@ -135,7 +136,18 @@ export function SiteShell({
                     }
                   }
                   return (
-                    <Link key={c.name} href={href} className={active ? "on" : ""} title={`${c.name} · ${c.count} 个入口`}>
+                    <Link
+                      key={c.name}
+                      href={href}
+                      className={active ? "on" : ""}
+                      title={`${c.name} · ${c.count} 个入口`}
+                      style={
+                        {
+                          "--cat-color": catMeta(c.name).color,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <span className="c-nav-cat-dot" aria-hidden />
                       <span className="c-nav-cat-name">{c.name}</span>
                       <span className="c-nav-cat-count">{c.count}</span>
                     </Link>
@@ -147,11 +159,11 @@ export function SiteShell({
         </nav>
 
         <div className="c-side-foot">
-          <p className="c-side-tip">
-            全行业资源导航，贴近日常的衣食住行。
-            <br />
-            <Link href="/console">生成你的 API Key →</Link>
-          </p>
+          <Link href="/console" className="c-side-cta">
+            <span className="c-side-cta-ico" aria-hidden>⇄</span>
+            <span>API 网关</span>
+            <span className="c-side-cta-arrow" aria-hidden>→</span>
+          </Link>
         </div>
       </aside>
 

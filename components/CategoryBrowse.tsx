@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Link as NavLink } from "@/lib/supabase";
-import { CATEGORY_ORDER as CAT1_ORDER, SUB_ORDER, catAnchor } from "@/lib/nav-categories";
+import {
+  CATEGORY_ORDER as CAT1_ORDER,
+  SUB_ORDER,
+  catAnchor,
+  catMeta,
+} from "@/lib/nav-categories";
 
 /**
  * 导航入口浏览区。
@@ -70,14 +75,20 @@ export function CategoryBrowse({
   return (
     <div className="c-browse">
       <div className="c-browse-bar">
+        <span className="c-browse-search-ico">⌕</span>
         <input
           className="c-browse-search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder={`在这 ${total} 个入口里搜索名称、描述或网址…`}
+          placeholder={`搜索 ${total} 个入口的名称、描述或网址…`}
           aria-label="搜索导航入口"
         />
-        <span className="c-browse-total">共 {total} 个入口</span>
+        {q && (
+          <button className="c-browse-clear" onClick={() => setQ("")} aria-label="清空搜索">
+            ×
+          </button>
+        )}
+        <span className="c-browse-total">{total} 个</span>
       </div>
 
       {groups.map(({ c1, subs }) => {
@@ -86,17 +97,29 @@ export function CategoryBrowse({
           .filter(([, arr]) => arr.length > 0);
         if (subsHit.length === 0) return null;
         const count = subsHit.reduce((n, [, arr]) => n + arr.length, 0);
+        const meta = catMeta(c1);
         return (
-          <section key={c1} id={catAnchor(c1)} className="c-group">
-            <div className="c-group-head">
-              <h2>{c1}</h2>
-              <span className="c-group-count">{count} 个</span>
-              {!category && (
+          <section
+            key={c1}
+            id={catAnchor(c1)}
+            className="c-group"
+            style={
+              {
+                "--cat-color": meta.color,
+                "--cat-soft": meta.soft,
+              } as React.CSSProperties
+            }
+          >
+            {!category && (
+              <div className="c-group-head">
+                <span className="c-group-ico" aria-hidden>{meta.icon}</span>
+                <h2>{c1}</h2>
+                <span className="c-group-count">{count}</span>
                 <Link href={`/category/${encodeURIComponent(c1)}`} className="c-group-more">
-                  独立页面 →
+                  查看全部 <span aria-hidden>→</span>
                 </Link>
-              )}
-            </div>
+              </div>
+            )}
             {subsHit.map(([c2, arr]) => (
               <div key={c2 || "_"} className="c-sub">
                 {c2 && <div className="c-sub-head">{c2}</div>}
@@ -108,10 +131,14 @@ export function CategoryBrowse({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="c-chip"
-                      title={l.description}
+                      title={l.description || l.name}
                     >
                       <span className="c-chip-ico">{l.icon || l.name.slice(0, 1)}</span>
-                      <span className="c-chip-name">{l.name}</span>
+                      <span className="c-chip-body">
+                        <span className="c-chip-name">{l.name}</span>
+                        {l.description && <span className="c-chip-desc">{l.description}</span>}
+                      </span>
+                      <span className="c-chip-arrow" aria-hidden>↗</span>
                     </a>
                   ))}
                 </div>
@@ -121,7 +148,12 @@ export function CategoryBrowse({
         );
       })}
 
-      {!anyHit && <p className="c-browse-empty">没有匹配「{q.trim()}」的入口</p>}
+      {!anyHit && (
+        <p className="c-browse-empty">
+          <span className="c-browse-empty-ico" aria-hidden>⌕</span>
+          没有找到「{q.trim()}」相关的入口
+        </p>
+      )}
     </div>
   );
 }
