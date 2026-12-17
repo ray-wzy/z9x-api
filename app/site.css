@@ -50,7 +50,6 @@
 .side-collapsed .c-side { padding-left: 10px; padding-right: 10px; }
 .side-collapsed .c-brand-row { flex-direction: column; gap: 10px; padding-bottom: 18px; }
 .side-collapsed .c-brand-text { display: none; }
-.side-collapsed .c-fold-btn { transform: rotate(180deg); }
 .side-collapsed .c-nav-group { font-size: 0; padding: 12px 0 6px; text-align: center; }
 .side-collapsed .c-nav-group::before {
   content: ""; display: block; width: 24px; height: 1px; margin: 0 auto;
@@ -82,12 +81,14 @@
 .c-brand-text { display: flex; flex-direction: column; line-height: 1.1; white-space: nowrap; }
 .c-brand-sub { font-size: 11px; color: var(--c-dim-2); font-weight: 500; margin-top: 3px; }
 .c-fold-btn {
-  flex: none; width: 28px; height: 28px; border-radius: 8px;
-  border: 1px solid var(--c-border); background: #fff; color: var(--c-dim-2);
-  font-size: 14px; line-height: 1; display: grid; place-items: center;
-  transition: background .16s, color .16s, border-color .16s;
+  flex: none; width: 32px; height: 32px; border-radius: 9px;
+  border: none; background: transparent; color: var(--c-dim-2);
+  display: grid; place-items: center;
+  transition: background .16s, color .16s, transform .16s;
 }
-.c-fold-btn:hover { background: var(--c-accent-soft); color: var(--c-accent); border-color: #dcdffb; }
+.c-fold-btn svg { width: 19px; height: 19px; }
+.c-fold-btn:hover { background: var(--c-accent-soft); color: var(--c-accent); }
+.c-fold-btn:active { transform: scale(.9); }
 
 .c-nav { display: grid; gap: 2px; }
 .c-nav-group {

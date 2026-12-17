@@ -121,7 +121,15 @@ export function SiteShell({
             title={collapsed ? "展开侧栏" : "折叠侧栏"}
             onClick={() => setCollapsed((v) => !v)}
           >
-            {collapsed ? "»" : "«"}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
+              <path d="M9.5 4.5v15" />
+              {collapsed ? (
+                <path d="m15.5 9.5 2.5 2.5-2.5 2.5" />
+              ) : (
+                <path d="m15.5 9.5-2.5 2.5 2.5 2.5" />
+              )}
+            </svg>
           </button>
         </div>
 
