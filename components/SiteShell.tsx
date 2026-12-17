@@ -45,9 +45,20 @@ export function SiteShell({
   const { data: session, status } = useSession();
 
   const [sideOpen, setSideOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [q, setQ] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // 折叠状态本地持久化
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (localStorage.getItem("rack-side-collapsed") === "1") setCollapsed(true);
+  }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    localStorage.setItem("rack-side-collapsed", collapsed ? "1" : "0");
+  }, [collapsed]);
 
   // 在 /topics 页时把 URL 里的 q 回填到搜索框
   useEffect(() => {
@@ -90,19 +101,29 @@ export function SiteShell({
   if (pathname.startsWith("/admin")) return <>{children}</>;
 
   return (
-    <div className={`c-shell ${sideOpen ? "side-open" : ""}`}>
+    <div className={`c-shell ${sideOpen ? "side-open" : ""} ${collapsed ? "side-collapsed" : ""}`}>
       {/* 移动端遮罩 */}
       {sideOpen && <div className="c-backdrop" onClick={() => setSideOpen(false)} />}
 
       {/* 左侧导航 */}
       <aside className="c-side">
-        <Link href="/" className="c-brand">
-          <span className="c-brand-mark">R</span>
-          <span className="c-brand-text">
-            Rack
-            <span className="c-brand-sub"> 资源导航</span>
-          </span>
-        </Link>
+        <div className="c-brand-row">
+          <Link href="/" className="c-brand">
+            <span className="c-brand-mark">R</span>
+            <span className="c-brand-text">
+              Rack
+              <span className="c-brand-sub"> 资源导航</span>
+            </span>
+          </Link>
+          <button
+            className="c-fold-btn"
+            aria-label={collapsed ? "展开侧栏" : "折叠侧栏"}
+            title={collapsed ? "展开侧栏" : "折叠侧栏"}
+            onClick={() => setCollapsed((v) => !v)}
+          >
+            {collapsed ? "»" : "«"}
+          </button>
+        </div>
 
         <nav className="c-nav">
           {GROUPS.map((g) => (
@@ -173,7 +194,7 @@ export function SiteShell({
           <button
             className="c-menu-btn"
             aria-label="打开菜单"
-            onClick={() => setSideOpen((v) => !v)}
+            onClick={() => (collapsed ? setCollapsed(false) : setSideOpen((v) => !v))}
           >
             ☰
           </button>
