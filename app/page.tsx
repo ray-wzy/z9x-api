@@ -23,50 +23,51 @@ export default async function Home() {
   const catCount = new Set(links.map((l) => l.category || "其他")).size || CATEGORY_ORDER.length;
 
   return (
-    <main className="c-home">
-      {/* 英雄区：短标语 + 数字 */}
-      <section className="c-hero c-hero-compact">
-        <div className="c-hero-badge"><span className="c-live-dot" /> 精选资源导航</div>
-        <h1>
-          常用入口，<span className="accent">一页直达</span>
-        </h1>
-        <p>按栏目分好类，点开就走。</p>
-        <div className="c-hero-stats">
-          <span><b>{catCount}</b> 个分类</span>
-          <span className="c-hero-stats-sep" />
-          <span><b>{links.length}</b> 个入口</span>
-          <span className="c-hero-stats-sep" />
-          <span><b>{CATEGORY_ORDER.length}</b> 个栏目体系</span>
+    <main className="ed-home">
+      {/* 编辑式封面 */}
+      <header className="ed-cover">
+        <div className="ed-cover-meta">
+          <span>RACK · 网址索引</span>
+          <span>按用途编排 / {new Date().getFullYear()}</span>
         </div>
-      </section>
+        <h1 className="ed-cover-title">
+          常用入口，<br />
+          <em>一页找齐。</em>
+        </h1>
+        <div className="ed-cover-foot">
+          <p>从写代码到过日子，分好类，点开就走。</p>
+          <div className="ed-cover-stats">
+            <span><b>{String(catCount).padStart(2, "0")}</b> 分类</span>
+            <span><b>{links.length}</b> 入口</span>
+          </div>
+        </div>
+      </header>
 
       {!isSupabaseConfigured && (
-        <div className="demo-banner" style={{ margin: "0 0 22px", maxWidth: "none" }}>
+        <div className="demo-banner" style={{ margin: "0 0 26px", maxWidth: "none" }}>
           当前展示演示数据。配置 Supabase 环境变量后自动切换为真实数据。
         </div>
       )}
 
-      {/* 一级分类浏览（核心） */}
+      {/* 目录本体 */}
       <CategoryBrowse links={links} />
 
       {/* 文章为辅 */}
       {latestPosts.length > 0 && (
-        <section className="c-home-posts">
-          <div className="c-section-head">
-            <h2><span className="c-section-ico" aria-hidden>✎</span> 最近更新</h2>
-            <Link href="/topics" className="c-section-sub">
-              全部文章 <span aria-hidden>→</span>
-            </Link>
+        <section className="ed-notes">
+          <div className="ed-notes-head">
+            <h2>最近更新</h2>
+            <Link href="/topics">全部文章 <span aria-hidden>↗</span></Link>
           </div>
-          <div className="c-home-post-grid">
+          <div className="ed-notes-list">
             {latestPosts.map((post) => (
-              <Link key={post.id} href={`/topics/${post.slug}`} className="c-home-post">
-                <span className="c-home-post-ico" aria-hidden>▤</span>
-                <span className="c-home-post-date">
+              <Link key={post.id} href={`/topics/${post.slug}`} className="ed-note">
+                <span className="ed-note-date">
                   {new Date(post.created_at).toLocaleDateString("zh-CN")}
                 </span>
-                <h3>{post.title}</h3>
-                <p>{post.summary}</p>
+                <span className="ed-note-title">{post.title}</span>
+                <span className="ed-note-summary">{post.summary}</span>
+                <span className="ed-note-arrow" aria-hidden>↗</span>
               </Link>
             ))}
           </div>

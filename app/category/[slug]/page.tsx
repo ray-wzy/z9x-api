@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const name = decodeName(slug);
   if (!CATEGORY_ORDER.includes(name)) return { title: "分类不存在 · Rack" };
   return {
-    title: `${name} · Rack 分类导航`,
+    title: `${name} · Rack 网址索引`,
     description: `Rack 的「${name}」分类，收录 ${SUB_ORDER[name]?.length ?? 0} 个栏目下的常用站点。`,
   };
 }
@@ -48,37 +48,35 @@ export default async function CategoryPage({ params }: Props) {
   const meta = catMeta(name);
 
   return (
-    <main className="c-home">
-      <nav className="c-crumb" aria-label="面包屑">
-        <Link href="/">导航首页</Link>
+    <main className="ed-home">
+      <nav className="ed-crumb" aria-label="面包屑">
+        <Link href="/">网址索引</Link>
         <span>/</span>
         <span>{name}</span>
       </nav>
 
-      <section
-        className="c-hero c-hero-compact c-cat-hero"
-        style={
-          { "--cat-color": meta.color, "--cat-soft": meta.soft } as React.CSSProperties
-        }
-      >
-        <div className="c-cat-hero-top">
-          <span className="c-cat-hero-ico" aria-hidden>{meta.icon}</span>
-          <div>
-            <div className="c-hero-badge"><span className="c-live-dot" /> 分类导航</div>
-            <h1>{name}</h1>
+      <header className="ed-cover ed-cover-cat">
+        <div className="ed-cover-meta">
+          <span>分类 {meta.no}</span>
+          <span>RACK · 网址索引</span>
+        </div>
+        <h1 className="ed-cover-title">
+          {name}，<br />
+          <em>直达。</em>
+        </h1>
+        <div className="ed-cover-foot">
+          <p>按栏目编排，点击条目在新标签页打开。</p>
+          <div className="ed-cover-stats">
+            <span><b>{inCategory.length}</b> 入口</span>
+            <span><b>{subCount}</b> 栏目</span>
           </div>
         </div>
-        <div className="c-hero-stats">
-          <span><b>{inCategory.length}</b> 个入口</span>
-          <span className="c-hero-stats-sep" />
-          <span><b>{subCount}</b> 个栏目</span>
-        </div>
-      </section>
+      </header>
 
       <CategoryBrowse links={links} category={name} />
 
-      <div className="c-cat-back">
-        <Link href="/"><span aria-hidden>←</span> 返回全部分类</Link>
+      <div className="ed-back">
+        <Link href="/"><span aria-hidden>←</span> 返回全部目录</Link>
       </div>
     </main>
   );

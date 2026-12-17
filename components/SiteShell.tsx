@@ -170,13 +170,8 @@ export function SiteShell({
                       href={href}
                       className={active ? "on" : ""}
                       title={c.name}
-                      style={
-                        {
-                          "--cat-color": catMeta(c.name).color,
-                        } as React.CSSProperties
-                      }
                     >
-                      <span className="c-nav-cat-dot" aria-hidden />
+                      <span className="c-nav-cat-no">{catMeta(c.name).no}</span>
                       <span className="c-nav-cat-name">{c.name}</span>
                     </Link>
                   );

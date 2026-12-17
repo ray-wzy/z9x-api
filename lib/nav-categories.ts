@@ -1,22 +1,25 @@
 // 导航分类顺序（纯常量，供首页浏览与左侧导航共用）
 // 分类结构照搬 x6d.com：7 个一级分类 + 62 个二级栏目
 
-/** 分类视觉标识：图标 + 主题色 + 浅色底，集中管理便于统一换肤 */
-export type CategoryMeta = { icon: string; color: string; soft: string };
+/** 分类视觉标识：编号（编辑式目录风格），集中管理便于统一换肤 */
+export type CategoryMeta = { no: string; color: string; soft: string };
+
+const ACCENT = "#c8452f";
+const SOFT = "#f9eae5";
 
 export const CATEGORY_META: Record<string, CategoryMeta> = {
-  "电脑软件": { icon: "💻", color: "#4f46e5", soft: "#eef0ff" },
-  "安卓软件": { icon: "📱", color: "#059669", soft: "#e6f7f0" },
-  "宅家自学": { icon: "📚", color: "#7c3aed", soft: "#f3ecff" },
-  "活动线报": { icon: "🎁", color: "#ea8a0c", soft: "#fff4e2" },
-  "资源宝库": { icon: "💎", color: "#0891b2", soft: "#e2f7fb" },
-  "休闲听看": { icon: "🎧", color: "#db2777", soft: "#fdeaf3" },
-  "源码相关": { icon: "⌨️", color: "#2563eb", soft: "#e8f1ff" },
+  "电脑软件": { no: "01", color: ACCENT, soft: SOFT },
+  "安卓软件": { no: "02", color: ACCENT, soft: SOFT },
+  "宅家自学": { no: "03", color: ACCENT, soft: SOFT },
+  "活动线报": { no: "04", color: ACCENT, soft: SOFT },
+  "资源宝库": { no: "05", color: ACCENT, soft: SOFT },
+  "休闲听看": { no: "06", color: ACCENT, soft: SOFT },
+  "源码相关": { no: "07", color: ACCENT, soft: SOFT },
 };
 
 /** 取分类视觉标识，未知分类回退到统一样式 */
 export function catMeta(name: string): CategoryMeta {
-  return CATEGORY_META[name] ?? { icon: "▦", color: "#4f46e5", soft: "#eef0ff" };
+  return CATEGORY_META[name] ?? { no: "—", color: ACCENT, soft: SOFT };
 }
 
 /** 一级分类顺序 */
