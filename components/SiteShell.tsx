@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import { catAnchor } from "@/lib/nav-categories";
 
 type NavItem = { href: string; label: string; ico: string };
 type NavGroup = { title: string; items: NavItem[] };
@@ -125,12 +124,23 @@ export function SiteShell({
             <div>
               <div className="c-nav-group">分类</div>
               <div className="c-nav-cats">
-                {categories.map((c) => (
-                  <a key={c.name} href={`/#${catAnchor(c.name)}`} title={`${c.name} · ${c.count} 个入口`}>
-                    <span className="c-nav-cat-name">{c.name}</span>
-                    <span className="c-nav-cat-count">{c.count}</span>
-                  </a>
-                ))}
+                {categories.map((c) => {
+                  const href = `/category/${encodeURIComponent(c.name)}`;
+                  let active = false;
+                  if (pathname.startsWith("/category/")) {
+                    try {
+                      active = decodeURIComponent(pathname.slice("/category/".length)) === c.name;
+                    } catch {
+                      active = pathname === href;
+                    }
+                  }
+                  return (
+                    <Link key={c.name} href={href} className={active ? "on" : ""} title={`${c.name} · ${c.count} 个入口`}>
+                      <span className="c-nav-cat-name">{c.name}</span>
+                      <span className="c-nav-cat-count">{c.count}</span>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           )}

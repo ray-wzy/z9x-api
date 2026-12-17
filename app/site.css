@@ -87,6 +87,7 @@
   transition: background .16s, color .16s;
 }
 .c-nav-cats a:hover { background: #f2f4f8; color: var(--c-text); }
+.c-nav-cats a.on { background: var(--c-accent-soft); color: var(--c-accent); font-weight: 600; }
 .c-nav-cat-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .c-nav-cat-count {
   flex: none; font-size: 11px; color: var(--c-dim-2);
@@ -418,6 +419,22 @@
 }
 .c-group-head h2 { font-size: 19px; letter-spacing: -0.4px; margin: 0; font-weight: 700; }
 .c-group-count { font-size: 12.5px; color: var(--c-dim-2); }
+.c-group-more {
+  margin-left: auto; font-size: 12.5px; font-weight: 500;
+  color: var(--c-accent); white-space: nowrap;
+}
+.c-group-more:hover { text-decoration: underline; }
+
+/* 分类页：面包屑与返回 */
+.c-crumb {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12.5px; color: var(--c-dim-2); margin-bottom: 12px;
+}
+.c-crumb a { color: var(--c-dim); }
+.c-crumb a:hover { color: var(--c-accent); }
+.c-cat-back { margin-top: 28px; font-size: 13px; }
+.c-cat-back a { color: var(--c-dim); }
+.c-cat-back a:hover { color: var(--c-accent); }
 
 /* 二级分类小节 */
 .c-sub { margin-bottom: 14px; }

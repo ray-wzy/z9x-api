@@ -1,17 +1,26 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { Link } from "@/lib/supabase";
+import type { Link as NavLink } from "@/lib/supabase";
 import { CATEGORY_ORDER as CAT1_ORDER, SUB_ORDER, catAnchor } from "@/lib/nav-categories";
 
 /**
- * 首页导航：一级分类平铺 12 组，组内再按二级分类分小节展示。
+ * 导航入口浏览区。
+ * 首页传 links 展示全部分类；分类页额外传 category，只展示该分类。
  */
-export function CategoryBrowse({ links }: { links: Link[] }) {
+export function CategoryBrowse({
+  links,
+  category,
+}: {
+  links: NavLink[];
+  /** 限定只展示某个一级分类（分类页使用） */
+  category?: string;
+}) {
   const [q, setQ] = useState("");
 
   const term = q.trim().toLowerCase();
-  const hit = (l: Link) =>
+  const hit = (l: NavLink) =>
     !term ||
     l.name.toLowerCase().includes(term) ||
     l.description.toLowerCase().includes(term) ||
@@ -19,9 +28,10 @@ export function CategoryBrowse({ links }: { links: Link[] }) {
 
   /** 一级分类 → 二级分类 → 链接 */
   const groups = useMemo(() => {
-    const m = new Map<string, Map<string, Link[]>>();
+    const m = new Map<string, Map<string, NavLink[]>>();
     for (const l of links) {
       const c1 = l.category || "其他";
+      if (category && c1 !== category) continue;
       const c2 = l.category2 || "";
       if (!m.has(c1)) m.set(c1, new Map());
       const sub = m.get(c1)!;
@@ -48,9 +58,11 @@ export function CategoryBrowse({ links }: { links: Link[] }) {
       });
       return { c1, subs };
     });
-  }, [links]);
+  }, [links, category]);
 
-  const total = links.length;
+  const total = category
+    ? links.filter((l) => (l.category || "其他") === category).length
+    : links.length;
   const anyHit = groups.some(({ subs }) =>
     subs.some(([, arr]) => arr.some(hit)),
   );
@@ -79,6 +91,11 @@ export function CategoryBrowse({ links }: { links: Link[] }) {
             <div className="c-group-head">
               <h2>{c1}</h2>
               <span className="c-group-count">{count} 个</span>
+              {!category && (
+                <Link href={`/category/${encodeURIComponent(c1)}`} className="c-group-more">
+                  独立页面 →
+                </Link>
+              )}
             </div>
             {subsHit.map(([c2, arr]) => (
               <div key={c2 || "_"} className="c-sub">

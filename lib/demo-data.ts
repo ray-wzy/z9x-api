@@ -4,14 +4,14 @@ import type { Link, Post } from "./supabase";
 // 配置环境变量后自动切换到真实数据。
 
 export const demoLinks: Link[] = [
-  { id: "1", name: "GitHub", url: "https://github.com", description: "代码托管与协作", category: "后端与AI", category2: "代码与社区", icon: "⌘", sort_order: 1, created_at: "" },
-  { id: "2", name: "Vercel", url: "https://vercel.com", description: "前端部署平台", category: "云与部署", category2: "托管与部署", icon: "▲", sort_order: 2, created_at: "" },
-  { id: "3", name: "Supabase", url: "https://supabase.com", description: "开源后端即服务", category: "后端与AI", category2: "数据库与后端", icon: "◈", sort_order: 3, created_at: "" },
-  { id: "4", name: "MDN Web Docs", url: "https://developer.mozilla.org", description: "Web 技术文档", category: "前端开发", category2: "文档与查询", icon: "▤", sort_order: 4, created_at: "" },
-  { id: "5", name: "React", url: "https://react.dev", description: "前端框架官方文档", category: "前端开发", category2: "框架", icon: "⚛", sort_order: 5, created_at: "" },
-  { id: "6", name: "Next.js", url: "https://nextjs.org", description: "React 全栈框架", category: "前端开发", category2: "框架", icon: "N", sort_order: 6, created_at: "" },
-  { id: "7", name: "httpbin", url: "https://httpbin.org", description: "HTTP 请求测试服务", category: "后端与AI", category2: "数据库与后端", icon: "◉", sort_order: 7, created_at: "" },
-  { id: "8", name: "Excalidraw", url: "https://excalidraw.com", description: "手绘风格白板", category: "设计素材", category2: "设计工具", icon: "✎", sort_order: 8, created_at: "" },
+  { id: "1", name: "GitHub", url: "https://github.com", description: "代码托管与协作", category: "源码相关", category2: "网络相关", icon: "⌘", sort_order: 1, created_at: "" },
+  { id: "2", name: "Vercel", url: "https://vercel.com", description: "前端部署平台", category: "资源宝库", category2: "编程资源", icon: "▲", sort_order: 2, created_at: "" },
+  { id: "3", name: "Supabase", url: "https://supabase.com", description: "开源后端即服务", category: "资源宝库", category2: "编程资源", icon: "◈", sort_order: 3, created_at: "" },
+  { id: "4", name: "MDN Web Docs", url: "https://developer.mozilla.org", description: "Web 技术文档", category: "资源宝库", category2: "编程资源", icon: "▤", sort_order: 4, created_at: "" },
+  { id: "5", name: "React", url: "https://react.dev", description: "前端框架官方文档", category: "资源宝库", category2: "编程资源", icon: "⚛", sort_order: 5, created_at: "" },
+  { id: "6", name: "Next.js", url: "https://nextjs.org", description: "React 全栈框架", category: "资源宝库", category2: "编程资源", icon: "N", sort_order: 6, created_at: "" },
+  { id: "7", name: "微信", url: "https://weixin.qq.com", description: "即时通讯与小程序", category: "电脑软件", category2: "QQ微信", icon: "微", sort_order: 7, created_at: "" },
+  { id: "8", name: "高德地图", url: "https://www.amap.com", description: "地图导航、查路线", category: "安卓软件", category2: "地图出行与天气", icon: "◆", sort_order: 8, created_at: "" },
 ];
 
 export const demoPosts: Post[] = [
