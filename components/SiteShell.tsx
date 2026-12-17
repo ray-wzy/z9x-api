@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
-import { catMeta } from "@/lib/nav-categories";
+import { monogramChar, monogramTone } from "@/lib/nav-ui";
 
-type NavItem = { href: string; label: string; ico: string };
+type NavItem = { href: string; label: string; icon: React.ReactNode };
 type NavGroup = { title: string; items: NavItem[] };
 
 export type NavCategory = { name: string };
@@ -17,18 +17,24 @@ const ROLE_LABEL: Record<string, string> = {
   creator: "创作者",
 };
 
+const ico = (d: string) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
+  </svg>
+);
+
 const GROUPS: NavGroup[] = [
   {
-    title: "发现",
+    title: "浏览",
     items: [
-      { href: "/", label: "导航首页", ico: "⌂" },
-      { href: "/topics", label: "生活百科", ico: "▤" },
+      { href: "/", label: "网址导航", icon: ico("M4 11.5 12 4l8 7.5M6 10v9a1 1 0 0 0 1 1h3.5v-5.5h3V20H17a1 1 0 0 0 1-1v-9") },
+      { href: "/topics", label: "生活百科", icon: ico("M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h9") },
     ],
   },
   {
     title: "工具",
     items: [
-      { href: "/console", label: "API 网关", ico: "⇄" },
+      { href: "/console", label: "API 网关", icon: ico("M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5") },
     ],
   },
 ];
@@ -41,13 +47,11 @@ export function SiteShell({
   categories?: NavCategory[];
 }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { data: session, status } = useSession();
 
   const [sideOpen, setSideOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [q, setQ] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
 
   // 折叠状态本地持久化
@@ -60,16 +64,7 @@ export function SiteShell({
     localStorage.setItem("rack-side-collapsed", collapsed ? "1" : "0");
   }, [collapsed]);
 
-  // 在 /topics 页时把 URL 里的 q 回填到搜索框
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (pathname === "/topics") {
-      const urlQ = new URLSearchParams(window.location.search).get("q") ?? "";
-      setQ(urlQ);
-    }
-  }, [pathname]);
-
-  // 路由变化时关闭移动端抽屉
+  // 路由变化时关闭移动端抽屉与下拉
   useEffect(() => {
     setSideOpen(false);
     setMenuOpen(false);
@@ -86,12 +81,6 @@ export function SiteShell({
     return () => document.removeEventListener("mousedown", onDoc);
   }, []);
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const term = q.trim();
-    router.push(term ? `/topics?q=${encodeURIComponent(term)}` : "/topics");
-  }
-
   const role = session?.role ?? "";
   const name = session?.user?.name ?? session?.user?.email ?? "用户";
   const initial = name.trim().slice(0, 1).toUpperCase();
@@ -102,7 +91,6 @@ export function SiteShell({
 
   return (
     <div className={`c-shell ${sideOpen ? "side-open" : ""} ${collapsed ? "side-collapsed" : ""}`}>
-      {/* 移动端遮罩 */}
       {sideOpen && <div className="c-backdrop" onClick={() => setSideOpen(false)} />}
 
       {/* 左侧导航 */}
@@ -110,10 +98,7 @@ export function SiteShell({
         <div className="c-brand-row">
           <Link href="/" className="c-brand">
             <span className="c-brand-mark">R</span>
-            <span className="c-brand-text">
-              Rack
-              <span className="c-brand-sub"> 资源导航</span>
-            </span>
+            <span className="c-brand-text">Rack</span>
           </Link>
           <button
             className="c-fold-btn"
@@ -141,9 +126,9 @@ export function SiteShell({
                 const active =
                   item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
                 return (
-                  <Link key={item.href} href={item.href} className={active ? "on" : ""}>
-                    <span className="c-nav-ico">{item.ico}</span>
-                    <span>{item.label}</span>
+                  <Link key={item.href} href={item.href} className={active ? "on" : ""} title={item.label}>
+                    <span className="c-nav-ico">{item.icon}</span>
+                    <span className="c-nav-label">{item.label}</span>
                   </Link>
                 );
               })}
@@ -164,14 +149,16 @@ export function SiteShell({
                       active = pathname === href;
                     }
                   }
+                  const tone = monogramTone(c.name);
                   return (
-                    <Link
-                      key={c.name}
-                      href={href}
-                      className={active ? "on" : ""}
-                      title={c.name}
-                    >
-                      <span className="c-nav-cat-no">{catMeta(c.name).no}</span>
+                    <Link key={c.name} href={href} className={active ? "on" : ""} title={c.name}>
+                      <span
+                        className="c-nav-cat-ico"
+                        style={{ background: tone.bg, color: tone.fg }}
+                        aria-hidden
+                      >
+                        {monogramChar(c.name)}
+                      </span>
                       <span className="c-nav-cat-name">{c.name}</span>
                     </Link>
                   );
@@ -182,39 +169,30 @@ export function SiteShell({
         </nav>
 
         <div className="c-side-foot">
-          <Link href="/console" className="c-side-cta">
-            <span className="c-side-cta-ico" aria-hidden>⇄</span>
-            <span>API 网关</span>
-            <span className="c-side-cta-arrow" aria-hidden>→</span>
+          <Link href="/console" className="c-side-cta" title="API 网关">
+            <span className="c-side-cta-ico" aria-hidden>
+              {ico("M4 8h13m0 0-3.5-3.5M17 8l-3.5 3.5M20 16H7m0 0 3.5-3.5M7 16l3.5 3.5")}
+            </span>
+            <span className="c-side-cta-label">API 网关</span>
           </Link>
         </div>
       </aside>
 
       {/* 右侧主区域 */}
       <div className="c-main">
-        {/* 顶部栏：搜索 + 用户菜单 */}
+        {/* 顶栏：只放菜单按钮与用户，不放搜索（搜索在内容区，全站唯一） */}
         <header className="c-top">
           <button
             className="c-menu-btn"
             aria-label="打开菜单"
             onClick={() => (collapsed ? setCollapsed(false) : setSideOpen((v) => !v))}
           >
-            ☰
+            {ico("M4 7h16M4 12h16M4 17h16")}
           </button>
-
-          <form className="c-top-search" onSubmit={submitSearch}>
-            <span className="c-top-search-ico">⌕</span>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="搜索行业、工具或生活服务…"
-              aria-label="搜索行业、工具或生活服务"
-            />
-          </form>
 
           <div className="c-top-right" ref={menuRef}>
             {status === "loading" ? (
-              <span style={{ fontSize: 13, color: "var(--c-dim-2)" }}>···</span>
+              <span className="c-top-loading">···</span>
             ) : session ? (
               <div className="c-user">
                 <button
@@ -231,7 +209,7 @@ export function SiteShell({
                     )}
                   </span>
                   <span className="c-user-name">{name}</span>
-                  <span className="c-user-caret">▾</span>
+                  <span className="c-user-caret" aria-hidden>▾</span>
                 </button>
 
                 {menuOpen && (
@@ -253,13 +231,12 @@ export function SiteShell({
               </div>
             ) : (
               <button className="c-top-btn primary" onClick={() => signIn("github")}>
-                GitHub 登录
+                登录
               </button>
             )}
           </div>
         </header>
 
-        {/* 内容 */}
         <div className="c-content">{children}</div>
       </div>
     </div>

@@ -55,6 +55,19 @@ export default async function Topics({
         <p className="muted">记录生活经验与实用技巧，用 Markdown 写作，按标签归类。</p>
       </div>
 
+      {/* 文章搜索（站内唯一的文章搜索入口） */}
+      <form className="tp-search" action="/topics" method="get">
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="搜索文章标题、摘要或正文…"
+          aria-label="搜索文章"
+        />
+        {tag && <input type="hidden" name="tag" value={tag} />}
+        <button type="submit" className="primary sm">搜索</button>
+      </form>
+
       {!isSupabaseConfigured && (
         <div className="demo-banner" style={{ margin: "0 0 20px", maxWidth: "none" }}>
           当前展示演示文章。配置 Supabase 后自动切换为真实内容。
