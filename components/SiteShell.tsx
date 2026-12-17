@@ -9,7 +9,7 @@ import { catMeta } from "@/lib/nav-categories";
 type NavItem = { href: string; label: string; ico: string };
 type NavGroup = { title: string; items: NavItem[] };
 
-export type NavCategory = { name: string; count: number };
+export type NavCategory = { name: string };
 
 const ROLE_LABEL: Record<string, string> = {
   admin: "管理员",
@@ -140,7 +140,7 @@ export function SiteShell({
                       key={c.name}
                       href={href}
                       className={active ? "on" : ""}
-                      title={`${c.name} · ${c.count} 个入口`}
+                      title={c.name}
                       style={
                         {
                           "--cat-color": catMeta(c.name).color,
@@ -149,7 +149,6 @@ export function SiteShell({
                     >
                       <span className="c-nav-cat-dot" aria-hidden />
                       <span className="c-nav-cat-name">{c.name}</span>
-                      <span className="c-nav-cat-count">{c.count}</span>
                     </Link>
                   );
                 })}
